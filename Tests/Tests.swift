@@ -61,6 +61,9 @@ struct Tests {
         precondition(engines.read("AVE",delta:-1,unit:"mJ",seconds:1).watts == nil)
         precondition(engines.read("AVE",delta:1,unit:"???",seconds:1).watts == nil)
         print("Passed: separate engine counters, units, missing values and valid idle")
+        let mini = DeviceProfile(model:"Mac14,3",chip:"Apple M2")
+        let unknown = DeviceProfile(model:"?",chip:"Unknown")
+        precondition(mini.verified && mini.cpu.count == 8 && !unknown.hasTemperatures)
         let reader = QuotaReader()
         let event = #"{"timestamp":"2026-12-29T11:31:18.206Z","type":"event_msg","payload":{"type":"token_count","rate_limits":{"limit_id":"codex","primary":{"used_percent":36,"window_minutes":10080,"resets_at":1799112852},"secondary":null}}}"#
         let eventTime = ISO8601DateFormatter().date(from:"2026-12-29T11:32:00Z")!

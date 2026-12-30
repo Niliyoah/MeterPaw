@@ -62,10 +62,8 @@ struct Sample {
 
 // Read only. All calls to this class are serialized on the sampling queue.
 final class Sensors: @unchecked Sendable {
-    // Base M2 only. Key assignments vary between Apple Silicon generations.
-    // https://github.com/exelban/stats/issues/1012
-    static let cpuKeys = ["Tp05","Tp0D","Tp0j","Tp0r","Tp01","Tp09","Tp0f","Tp0n"]
-    static let gpuKeys = ["Tg0f","Tg0n"]
+    static let cpuKeys = DeviceProfile.current.cpu
+    static let gpuKeys = DeviceProfile.current.gpu
     private var thermalClient:CFTypeRef?
     private var power: PowerReader?
     private let activity = ActivityReader()
@@ -79,13 +77,6 @@ final class Sensors: @unchecked Sendable {
     func save() { network.save() }
     private var connection: io_connect_t = 0
     private var verified = Set<String>()
-    private static let supported: Bool = {
-        var buf = [UInt8](repeating: 0, count: 128)
-        var n = buf.count
-        return sysctlbyname("machdep.cpu.brand_string", &buf, &n, nil, 0) == 0
-            && String(decoding: buf.prefix { $0 != 0 }, as: UTF8.self) == "Apple M2"
-    }()
-
     private func connect() -> Bool {
         if connection != 0 { return true }
         let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSMC"))
@@ -158,7 +149,8 @@ final class Sensors: @unchecked Sendable {
         current.link = network.read()
         current.filePath = source
         current.custom = MetricFile.read(source)
-        if Self.supported {
+        if board { current.cooling.state = ProcessInfo.processInfo.thermalState }
+        if DeviceProfile.current.verified {
             if power == nil { power = PowerReader() }
             current.energy = power?.read() ?? Energy()
             if media {
@@ -183,7 +175,6 @@ final class Sensors: @unchecked Sendable {
                 current.energy.fan = numeric("F0Ac", range:0...10000)
                 current.cooling.actual = current.energy.fan
                 if board {
-                    current.cooling.state = ProcessInfo.processInfo.thermalState
                     current.cooling.mode = fanMode()
                     current.cooling.low = numeric("F0Mn",range:1...10000)
                     current.cooling.high = numeric("F0Mx",range:1...10000)
@@ -196,15 +187,15 @@ final class Sensors: @unchecked Sendable {
     }
 
     private func temperatures() -> Sample {
-        guard Self.supported else {
-            return Sample(time: Date(), cpu: [], gpu: [], error: "此版本仅支持 Apple M2 基础款")
+        guard DeviceProfile.current.hasTemperatures else {
+            return Sample(time: Date(), cpu: [], gpu: [], error: "此机型暂无温度映射")
         }
         guard connect() else {
             return Sample(time: Date(), cpu: [], gpu: [], error: "无法连接 AppleSMC，正在重试")
         }
         let cpu = Self.cpuKeys.map(read)
         let gpu = Self.gpuKeys.map(read)
-        if cpu.allSatisfy({ $0 == nil }) || gpu.allSatisfy({ $0 == nil }) { closeSMC() }
+        if cpu.allSatisfy({ $0 == nil }) && gpu.allSatisfy({ $0 == nil }) { closeSMC() }
         let partial = cpu.contains(nil) || gpu.contains(nil)
         return Sample(time: Date(), cpu: cpu, gpu: gpu,
                       error: partial ? "部分测点不可用，正在重试" : nil)

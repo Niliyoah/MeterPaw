@@ -12,7 +12,7 @@ flags=(-swift-version 6 -target arm64-apple-macosx14.0 -module-cache-path "$scra
 xcrun swiftc "${flags[@]}" Tools/Icon.swift -o "$scratch/Icon"
 "$scratch/Icon" "$scratch/ThermoBar.iconset"
 /usr/bin/iconutil -c icns "$scratch/ThermoBar.iconset" -o "$app/Contents/Resources/ThermoBar.icns"
-xcrun swiftc "${flags[@]}" -O -import-objc-header Sources/ThermoBar/Report.h -lIOReport -whole-module-optimization Sources/ThermoBar/*.swift -o "$scratch/ThermoBar"
+xcrun swiftc "${flags[@]}" -O -import-objc-header Sources/ThermoBar/Sensors/Report.h -lIOReport -whole-module-optimization Sources/ThermoBar/*/*.swift -o "$scratch/ThermoBar"
 cp "$scratch/ThermoBar" "$app/Contents/MacOS/ThermoBar"
 /usr/bin/codesign --force --sign - "$app"
 /usr/bin/codesign --verify --strict --verbose=2 "$app"

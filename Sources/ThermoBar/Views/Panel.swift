@@ -439,10 +439,16 @@ struct Panel: View {
         case .home: overview(sample)
         case .thermal:
             switch monitor.heatTab {
-            case .cores: CorePage(sample:sample)
-            case .board: BoardPage(sample:sample)
+            case .cores:
+                if DeviceProfile.current.verified { CorePage(sample:sample) }
+                else { GenericCores(sample:sample) }
+            case .board:
+                if DeviceProfile.current.verified { BoardPage(sample:sample) }
+                else { Text("此机型暂无主板映射").tile() }
             case .cooling: CoolingPage(sample:sample)
-            case .advanced: AdvancedPage(monitor:monitor)
+            case .advanced:
+                if DeviceProfile.current.verified { AdvancedPage(monitor:monitor) }
+                else { Text("此机型暂无原始测点映射").tile() }
             }
         case .energy:
             switch monitor.powerTab {
