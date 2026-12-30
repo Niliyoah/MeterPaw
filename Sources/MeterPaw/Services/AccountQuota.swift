@@ -87,8 +87,8 @@ enum AccountQuota {
             guard proc.isRunning else { throw SyncIssue.unavailable }
             try writer.write(contentsOf:Data((line+"\n").utf8))
         }
-        let version = Bundle.main.object(forInfoDictionaryKey:"ThermoBarVersion") as? String ?? "Dev"
-        try send(#"{"id":1,"method":"initialize","params":{"clientInfo":{"name":"thermobar","title":"ThermoBar","version":"\#(version)"}}}"#)
+        let version = Bundle.main.object(forInfoDictionaryKey:"MeterPawVersion") as? String ?? "Dev"
+        try send(#"{"id":1,"method":"initialize","params":{"clientInfo":{"name":"meterpaw","title":"MeterPaw","version":"\#(version)"}}}"#)
         let end = ProcessInfo.processInfo.systemUptime + 12
         var buffer = Data(), block = [UInt8](repeating:0,count:16384)
         var fd = pollfd(fd:reader.fileDescriptor,events:Int16(POLLIN),revents:0)
@@ -123,7 +123,7 @@ enum AccountQuota {
 @MainActor
 final class QuotaSync {
     private let reader = QuotaReader()
-    private let queue = DispatchQueue(label:"local.thermobar.quota",qos:.utility)
+    private let queue = DispatchQueue(label:"local.meterpaw.quota",qos:.utility)
     private var active:Task<Snapshot,Never>?
     private var timer: Timer?
     private var generation = 0

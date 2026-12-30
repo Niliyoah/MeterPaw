@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   release:
-    if: github.repository == 'Niliyoah/ThermoBar' && github.event.repository.private && github.ref == 'refs/heads/main'
+    if: github.repository == 'Niliyoah/MeterPaw' && github.event.repository.private && github.ref == 'refs/heads/main'
     runs-on: macos-26
     timeout-minutes: 15
     permissions:
@@ -27,10 +27,10 @@ jobs:
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
-          version=$(plutil -extract ThermoBarVersion raw Resources/Info.plist)
+          version=$(plutil -extract MeterPawVersion raw Resources/Info.plist)
           [[ "$TAG" == "v$version" ]]
-          [[ "$(gh api repos/Niliyoah/ThermoBar/git/ref/tags/"$TAG" --jq .object.sha)" == "$GITHUB_SHA" ]]
-          [[ "$(gh api repos/Niliyoah/ThermoBar --jq .visibility)" == private ]]
+          [[ "$(gh api repos/Niliyoah/MeterPaw/git/ref/tags/"$TAG" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          [[ "$(gh api repos/Niliyoah/MeterPaw --jq .visibility)" == private ]]
           opts=()
           if [[ "$TAG" == *-beta ]]; then opts+=(--prerelease); fi
-          gh release create "$TAG" --verify-tag --title "ThermoBar $version" --notes "Ad-hoc signed arm64 build. See Docs/Installation.md and CHANGELOG.md." "${opts[@]}" build/distribution/"$version"/*
+          gh release create "$TAG" --verify-tag --title "MeterPaw $version" --notes "Ad-hoc signed arm64 build. See Docs/Installation.md and CHANGELOG.md." "${opts[@]}" build/distribution/"$version"/*

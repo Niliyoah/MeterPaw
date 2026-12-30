@@ -6,13 +6,13 @@ import UserNotifications
 final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     let monitor = Monitor()
     let sensors = Sensors()
-    private let queue = DispatchQueue(label: "local.thermobar.sample", qos: .utility)
+    private let queue = DispatchQueue(label: "local.meterpaw.sample", qos: .utility)
     var status: NSStatusItem!
     var panel: NSPopover!
     var outsideClick: Any?
     var localEvent: Any?
     var documentHeight = Panel.limit
-    let thermometer = NSImage(systemSymbolName: "thermometer.medium", accessibilityDescription: "ThermoBar")
+    let pawIcon = WolfPaw.template
     var timer: Timer?
     private var demand:Task<Void,Never>?
     private var generation = 0
@@ -37,7 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             button.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
             button.target = self
             button.action = #selector(toggle)
-            button.setAccessibilityLabel("ThermoBar")
+            button.setAccessibilityLabel("MeterPaw")
         }
         quotaSync.updated = { [weak self] in
             guard let self else { return }
@@ -250,9 +250,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             if monitor.frameReady != ready { monitor.frameReady = ready }
         } else {
             runner.stop()
-            button.image = text ?? thermometer
+            button.image = text ?? pawIcon
         }
-        // A single thermometer or quota ring should still be easy to target.
+        // A single paw or quota ring should still be easy to target.
         let length: CGFloat = (button.image?.size.width ?? 0) < 24 ? 36 : NSStatusItem.variableLength
         if status.length != length { status.length = length }
     }
@@ -273,7 +273,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         if monitor.options.showCodex, let quota = monitor.quota {
             button.toolTip = (button.toolTip ?? "") + "\n" + quota.tooltip(at:Date(),source:monitor.snapshot.source)
         }
-        button.setAccessibilityValue(button.toolTip ?? "ThermoBar")
+        button.setAccessibilityValue(button.toolTip ?? "MeterPaw")
     }
 
     func alerts(_ sample: Sample) {
@@ -289,7 +289,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         #if !CHECK
         if p.notify && !fired.isEmpty {
             let content = UNMutableNotificationContent()
-            content.title = "ThermoBar"
+            content.title = "MeterPaw"
             content.body = fired.joined(separator:"、") + L(" 已达到提醒条件")
             let req = UNNotificationRequest(identifier: UUID().uuidString, content:content,trigger:nil)
             Task { @MainActor in

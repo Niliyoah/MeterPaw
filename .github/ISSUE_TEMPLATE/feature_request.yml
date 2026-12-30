@@ -7,7 +7,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: ThermoBar and macOS versions
+      label: MeterPaw and macOS versions
     validations:
       required: true
   - type: textarea

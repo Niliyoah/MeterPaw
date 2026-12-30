@@ -331,6 +331,14 @@ struct SettingChoices<Value: Hashable>: View {
 }
 
 struct Panel: View {
+    #if CHECK
+    private static let appIcon = NSImage(contentsOfFile:"Docs/Images/MeterPaw.png")!
+    private static let version = ProcessInfo.processInfo.environment["METERPAW_TEST_VERSION"] ?? "Dev"
+    #else
+    private static let appIcon = NSApplication.shared.applicationIconImage!
+    private static let version = Bundle.main.object(forInfoDictionaryKey:"MeterPawVersion") as? String ?? "Dev"
+    #endif
+
     nonisolated static let limit: CGFloat = 680
     private let inset: CGFloat = 14
     private let spacing: CGFloat = 10
@@ -414,7 +422,7 @@ struct Panel: View {
                     LabeledContent(L("上次账户同步"),value:Quota.syncDate(last)).font(.caption)
                 }
             }
-            Toggle(L("登录时启动 ThermoBar"), isOn: Binding(get:{login}, set:{ value in
+            Toggle(L("登录时启动 MeterPaw"), isOn: Binding(get:{login}, set:{ value in
                 #if CHECK
                 SettingFrames.intercepted = "登录项"
                 #else
@@ -492,7 +500,7 @@ struct Panel: View {
                     Text(L("布局预览")).font(.headline)
                     if let icon = BarText(sample, mask:monitor.mask, options:monitor.options, quota:monitor.quota).picture(monitor.options) {
                         Image(nsImage:icon).resizable().scaledToFit().frame(maxWidth:icon.size.width,maxHeight:icon.size.height)
-                    } else { Image(systemName:"thermometer.medium") }
+                    } else { Image(nsImage:WolfPaw.template) }
                     Text(L("在右上角「菜单栏」勾选指标，在「外观」调整顺序。双行模式将相邻两组上下排列。")).font(.caption).foregroundStyle(.secondary)
                 }.frame(maxWidth:.infinity,alignment:.leading).tile()
             }
@@ -550,9 +558,9 @@ struct Panel: View {
         let sample = monitor.latest
         VStack(spacing: spacing) {
             HStack(spacing: 6) {
-                Image(systemName: "thermometer.medium").foregroundStyle(.secondary)
-                Text("ThermoBar").font(.system(size: 14, weight: .semibold))
-                Text(Bundle.main.object(forInfoDictionaryKey:"ThermoBarVersion") as? String ?? "Dev").font(.caption).foregroundStyle(.secondary)
+                Image(nsImage:Self.appIcon).resizable().frame(width:24, height:24).accessibilityHidden(true)
+                Text("MeterPaw").font(.system(size: 14, weight: .semibold))
+                Text(Self.version).font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button { monitor.page = .settings } label: { Image(systemName:"gearshape") }
                     .buttonStyle(PanelActionStyle(icon:true)).help(L("设置")).accessibilityLabel(L("设置")).controlProbe("设置入口")
@@ -616,7 +624,7 @@ struct Panel: View {
                     NSApplication.shared.terminate(nil)
                     #endif
                 }
-                    .font(.system(size:13)).buttonStyle(PanelActionStyle()).help(L("退出 ThermoBar"))
+                    .font(.system(size:13)).buttonStyle(PanelActionStyle()).help(L("退出 MeterPaw"))
                     .controlProbe("退出")
             }.font(.system(size: 11)).foregroundStyle(.secondary).padding(.horizontal, 4).padding(.top, 2)
             .fixedSize(horizontal:false,vertical:true).measuredSection()

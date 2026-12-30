@@ -53,19 +53,28 @@ struct MinuteMean {
 // content, IP address or process information is written to the database.
 final class TrendStore: @unchecked Sendable {
     static let week: TimeInterval = 7*86400
-    private let queue = DispatchQueue(label:"local.thermobar.history",qos:.utility)
+    private let queue = DispatchQueue(label:"local.meterpaw.history",qos:.utility)
     private var db: OpaquePointer?
     private var failed = false
     private let path: String
 
     init(path: String) { self.path = path }
+    // Keep an existing database and its SQLite journals together across upgrades.
+    static func historyURL(in support: URL) -> URL {
+        let current = support.appendingPathComponent("MeterPaw/history.sqlite")
+        let legacy = support.appendingPathComponent("ThermoBar/history.sqlite")
+        let files = FileManager.default
+        if files.fileExists(atPath: current.path) { return current }
+        return files.fileExists(atPath: legacy.path) ? legacy : current
+    }
+
     static func local() -> TrendStore {
         #if CHECK
         return TrendStore(path:":memory:")
         #else
-        let dir = FileManager.default.homeDirectoryForCurrentUser
-            .appendingPathComponent("Library/Application Support/ThermoBar",isDirectory:true)
-        return TrendStore(path:dir.appendingPathComponent("history.sqlite").path)
+        let support = FileManager.default.homeDirectoryForCurrentUser
+            .appendingPathComponent("Library/Application Support",isDirectory:true)
+        return TrendStore(path:historyURL(in:support).path)
         #endif
     }
     deinit { sqlite3_close(db) }

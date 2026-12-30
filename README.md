@@ -1,4 +1,8 @@
-# ThermoBar
+<img src="Docs/Images/MeterPaw.png" width="108" alt="MeterPaw">
+
+# MeterPaw
+
+Your Mac’s little monitoring companion.
 
 English · [简体中文](README.zh-CN.md) · [MIT](LICENSE)
 
@@ -24,7 +28,7 @@ Use Apple Silicon and an Xcode toolchain with Swift 6. The deployment target is 
 ```sh
 ./test.sh
 ./build.sh
-open build/ThermoBar.app
+open build/MeterPaw.app
 ```
 
 Quit any existing instance before opening a new build. The icon and application are built locally without third-party package downloads. Builds use ad-hoc signing. See [installation notes](Docs/Installation.md) for Gatekeeper and checksum details.

@@ -127,7 +127,7 @@ struct Extras: View {
                 #else
                 let panel = NSSavePanel()
                 panel.allowedContentTypes = [.json]
-                panel.nameFieldStringValue = "ThermoBar-Sensors.json"
+                panel.nameFieldStringValue = "MeterPaw-Sensors.json"
                 panel.begin { response in
                     guard response == .OK, let url = panel.url else { return }
                     do {

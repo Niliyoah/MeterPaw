@@ -439,7 +439,7 @@ extension AppDelegate {
             monitor.options.showCodex = false
             monitor.mask = 0
             monitor.options.up = false; monitor.options.down = false
-            if status.button?.image !== thermometer { exit(10) }
+            if status.button?.image !== pawIcon { exit(10) }
             panel.performClose(nil)
             toggle()
         }

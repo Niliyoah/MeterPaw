@@ -1,4 +1,8 @@
-# ThermoBar
+<img src="Docs/Images/MeterPaw.png" width="108" alt="MeterPaw">
+
+# MeterPaw
+
+一只守护 Mac 的小狼爪。
 
 [English](README.md) · 简体中文
 
@@ -8,7 +12,7 @@
 
 | 传感器 | 实时功耗 | 每日用电 |
 | --- | --- | --- |
-| ![传感器](Docs/Images/Board28.png) | ![实时功耗](Docs/Images/Power28.png) | ![每日用电](Docs/Images/Daily28.png) |
+| ![传感器](Docs/Images/Board-zh.png) | ![实时功耗](Docs/Images/Power-zh.png) | ![每日用电](Docs/Images/Energy-zh.png) |
 
 ## 功能
 
@@ -19,13 +23,13 @@
 
 ## 构建和运行
 
-版本 3.0，采用 Swift 6、SwiftUI 和 AppKit。需要 Apple Silicon Mac 和带 Swift 6 编译器的 Xcode。构建目标为 macOS 14 及以上，已在 Mac mini 2023 基础款 M2（Mac14,3，macOS 27.3）验证。
+版本 3.0.1，采用 Swift 6、SwiftUI 和 AppKit。需要 Apple Silicon Mac 和带 Swift 6 编译器的 Xcode。构建目标为 macOS 14 及以上，已在 Mac mini 2023 基础款 M2（Mac14,3，macOS 27.3）验证。
 
 在仓库根目录运行以下命令。构建脚本会生成图标、编译应用并进行本地签名。
 
 ```sh
 ./build.sh
-open build/ThermoBar.app
+open build/MeterPaw.app
 ```
 
 应用启动后常驻菜单栏。若已有旧版在运行，请先退出旧版，避免多个实例同时写入本地数据。
@@ -49,7 +53,7 @@ open build/ThermoBar.app
 
 | 路径 | 内容 |
 | --- | --- |
-| [Sources/ThermoBar](Sources/ThermoBar) | 应用入口、界面、硬件采集、历史及额度同步 |
+| [Sources/MeterPaw](Sources/MeterPaw) | 应用入口、界面、硬件采集、历史及额度同步 |
 | [Resources](Resources) | 应用配置 |
 | [Tools](Tools) | 图标生成器、JSON 指标示例 |
 | [Tests](Tests) | 离线回归测试 |

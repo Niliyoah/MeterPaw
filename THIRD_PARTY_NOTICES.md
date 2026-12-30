@@ -1,6 +1,6 @@
 # Third-party notices
 
-ThermoBar uses Apple frameworks and system symbols at runtime. It does not bundle the Codex CLI, ChatGPT artwork or any upstream application. Codex is a feature integration and does not imply endorsement.
+MeterPaw uses Apple frameworks and system symbols at runtime. It does not bundle the Codex CLI, ChatGPT artwork or any upstream application. Codex is a feature integration and does not imply endorsement.
 
 Hardware references and applicable MIT notices
 

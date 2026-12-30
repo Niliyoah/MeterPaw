@@ -2,7 +2,24 @@ import Foundation
 
 @main
 struct Tests {
-    static func main() async {
+    static func checkHistoryLocation() throws {
+        let files = FileManager.default
+        let root = files.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let old = root.appendingPathComponent("ThermoBar/history.sqlite")
+        let new = root.appendingPathComponent("MeterPaw/history.sqlite")
+        defer { try? files.removeItem(at:root) }
+        precondition(TrendStore.historyURL(in:root) == new)
+        try files.createDirectory(at:old.deletingLastPathComponent(),withIntermediateDirectories:true)
+        try Data().write(to:old)
+        precondition(TrendStore.historyURL(in:root) == old)
+        try files.createDirectory(at:new.deletingLastPathComponent(),withIntermediateDirectories:true)
+        try Data().write(to:new)
+        precondition(TrendStore.historyURL(in:root) == new)
+        print("Passed: fresh, upgraded and coexisting history paths")
+    }
+
+    static func main() async throws {
+        try checkHistoryLocation()
         let board = BoardReadings(temperatures:["PMU tdie1":35,"PMU tdie2":40,"PMU tdie8":0,
             "PMU2 tdie3":Double.nan,"PMU tcal":50,"NAND CH0 temp":31])
         precondition(board.dies("PMU") == [35,40] && board.range("PMU2") == "—" && board.nand == 31)
@@ -326,7 +343,7 @@ struct Tests {
         for i in 0...3670 { monitor.push(hot(Double(i))) }
         precondition(monitor.history.count == 3601 && monitor.samples.count == 61)
         print("Passed: history cap, preferences, JSON sample and invalid JSON, double row.")
-        let suite = "ThermoBarTests." + UUID().uuidString
+        let suite = "MeterPawTests." + UUID().uuidString
         let preferences = UserDefaults(suiteName: suite)!
         defer { preferences.removePersistentDomain(forName: suite) }
         for legacy in 0..<16 {

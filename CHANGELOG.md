@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.0.1 · 2026-12-30
+
+ThermoBar is now **MeterPaw**. The new icon pairs a wolf track with a gauge. The same paw appears when all menu bar readings are hidden.
+
+- Quit ThermoBar before starting MeterPaw. Preferences and existing local history are preserved. Check login items if you previously enabled launch at login.
+- Updated the bilingual guides, screenshots, repository links and private release workflow. The arm64 packages are ad-hoc signed and have no Apple notarization.
+
+本版正式更名为 **MeterPaw**，采用狼爪仪表盘图标。请先退出旧版再启动新版。设置和历史沿用原数据，已开启登录时启动的用户请检查登录项。
+
+[Installation / 安装说明](Docs/Installation.md) · [Compatibility / 兼容性](Docs/Compatibility.md)
+
 ## 3.0.0 · 2026-12-30
 
 First private distribution under the MIT license. This arm64 build is ad-hoc signed and has not been notarized by Apple. [Installation](Docs/Installation.md) · [Compatibility](Docs/Compatibility.md)

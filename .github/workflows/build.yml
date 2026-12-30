@@ -20,4 +20,4 @@ jobs:
           persist-credentials: false
       - run: ./test.sh
       - run: ./build.sh
-      - run: ./package.sh build/ThermoBar.app
+      - run: ./package.sh build/MeterPaw.app

@@ -3,28 +3,28 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDisplayName</key>
-	<string>ThermoBar</string>
+	<string>MeterPaw</string>
 	<key>CFBundleExecutable</key>
-	<string>ThermoBar</string>
+	<string>MeterPaw</string>
 	<key>CFBundleIconFile</key>
-	<string>ThermoBar.icns</string>
+	<string>MeterPaw.icns</string>
 	<key>CFBundleIdentifier</key>
 	<string>local.niliyoah.ThermoBar</string>
 	<key>CFBundleName</key>
-	<string>ThermoBar</string>
+	<string>MeterPaw</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>3.0.0</string>
+	<string>3.0.1</string>
 	<key>CFBundleVersion</key>
-	<string>32</string>
+	<string>33</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>14.0</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSHighResolutionCapable</key>
 	<true/>
-	<key>ThermoBarVersion</key>
-	<string>3.0.0</string>
+	<key>MeterPawVersion</key>
+	<string>3.0.1</string>
 </dict>
 </plist>
