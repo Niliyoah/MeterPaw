@@ -58,6 +58,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             self.quotaSync.stop()
             self.generation += 1; self.busy = false
             self.queue.sync { self.sensors.clearTraffic() }
+            self.watch = Watch(); self.probeWatch = ProbeWatch()
+            self.monitor.alert = ""
             self.monitor.resetReadings()
             #if !CHECK
             UserDefaults.standard.set(true,forKey:"historyImported23")
@@ -136,11 +138,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             self.monitor.trends.save(rows)
             let result = await self.monitor.trends.read(now:Date(),quota:true)
             guard !Task.isCancelled else { return }
-            #if CHECK
-            print("Local quota history",rows.count,"events",result.rows.count,"minutes",result.error)
-            #else
             if !result.error { UserDefaults.standard.set(true,forKey:"historyImported23") }
-            #endif
             self.monitor.importing = false
             self.monitor.historyRevision += 1
         }

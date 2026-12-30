@@ -89,6 +89,12 @@ struct Tests {
         style3.language = .zh; style3.fahrenheit = false
         Display.configure(style3)
         print("Locale, temperature and rate units OK")
+        do {
+            _ = try AccountQuota.read(paths:[])
+            preconditionFailure("Missing CLI must not launch")
+        } catch SyncIssue.missing {} catch { preconditionFailure("Unexpected CLI error") }
+        let invalidPreferences = Preferences.restored(Data("{}".utf8))
+        precondition(!invalidPreferences.readCodex && invalidPreferences.syncMinutes == 0)
         let reader = QuotaReader()
         let event = #"{"timestamp":"2026-12-29T11:31:18.206Z","type":"event_msg","payload":{"type":"token_count","rate_limits":{"limit_id":"codex","primary":{"used_percent":36,"window_minutes":10080,"resets_at":1799112852},"secondary":null}}}"#
         let eventTime = ISO8601DateFormatter().date(from:"2026-12-29T11:32:00Z")!

@@ -24,7 +24,7 @@ private let englishText:[String:String] = [
     "以太网": "Ethernet",
     "已连接": "Connected",
     "—  ·  电源档位 ": "—  ·  Power state ",
-    "未检测到有效增量": "No activity detected",
+    "未检测到有效增量": "No valid delta",
     "此机型暂无温度映射": "No temperature map for this Mac",
     "无法连接 AppleSMC，正在重试": "AppleSMC unavailable, retrying",
     "候选测点 · 未实机验证": "Unverified sensor mapping",

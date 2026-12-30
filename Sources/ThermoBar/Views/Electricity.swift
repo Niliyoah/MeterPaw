@@ -125,7 +125,7 @@ struct ElectricityPage:View {
             HStack {
                 Text(L("电价 / 度")+" · "+monitor.options.currency.rawValue)
                 Spacer()
-                PanelStepper(title:L("电价"),value:Binding(get:{price},set:{monitor.options.priceFen = $0}),range:0...999,suffix:L("分"))
+                PanelStepper(title:L("电价"),value:Binding(get:{price},set:{monitor.options.priceFen = $0}),range:0...999,suffix:monitor.options.currency == .GBP ? "p" : L("分"))
             }
             SettingChoices(title:L("币种"),selection:$monitor.options.currency,items:PriceCurrency.allCases.map { ($0,$0.rawValue) })
             LabeledContent(L("近 7 天合计"),value:days.isEmpty ? "—" : money(sum))

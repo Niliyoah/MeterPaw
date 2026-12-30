@@ -59,10 +59,9 @@ enum AccountQuota {
         guard windows.contains(where:{ $0.reset > now }) else { throw SyncIssue.empty }
         return Quota(observed:now, windows:windows.sorted { $0.minutes < $1.minutes })
     }
-    static func read() throws -> Quota {
-        let paths = ["/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
+    static func read(paths:[String] = ["/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex",
                      "/Applications/Codex.app/Contents/Resources/codex",
-                     "/opt/homebrew/bin/codex","/usr/local/bin/codex"]
+                     "/opt/homebrew/bin/codex","/usr/local/bin/codex"]) throws -> Quota {
         guard let path = paths.first(where:FileManager.default.isExecutableFile(atPath:)) else { throw SyncIssue.missing }
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath:path)
@@ -88,7 +87,8 @@ enum AccountQuota {
             guard proc.isRunning else { throw SyncIssue.unavailable }
             try writer.write(contentsOf:Data((line+"\n").utf8))
         }
-        try send(#"{"id":1,"method":"initialize","params":{"clientInfo":{"name":"thermobar","title":"ThermoBar","version":"2.3.2"}}}"#)
+        let version = Bundle.main.object(forInfoDictionaryKey:"ThermoBarVersion") as? String ?? "Dev"
+        try send(#"{"id":1,"method":"initialize","params":{"clientInfo":{"name":"thermobar","title":"ThermoBar","version":"\#(version)"}}}"#)
         let end = ProcessInfo.processInfo.systemUptime + 12
         var buffer = Data(), block = [UInt8](repeating:0,count:16384)
         var fd = pollfd(fd:reader.fileDescriptor,events:Int16(POLLIN),revents:0)
