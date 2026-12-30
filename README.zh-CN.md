@@ -62,3 +62,5 @@ open build/ThermoBar.app
 运行 `./package.sh` 生成并验证 arm64 ZIP、DMG 和 SHA-256 清单。输出在 `build/distribution/`。自动构建仅测试和打包。发布工作流须手动触发，仅允许在本私有仓库使用与 main 当前提交匹配的版本标签。
 
 [参与贡献](CONTRIBUTING.md) · [安全报告](SECURITY.md) · [隐私说明](PRIVACY.md)
+
+[版本记录](CHANGELOG.md)

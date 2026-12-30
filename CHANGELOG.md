@@ -1,0 +1,23 @@
+# Changelog
+
+## 3.0.0 · 2026-12-30
+
+First private distribution under the MIT license. This arm64 build is ad-hoc signed and has not been notarized by Apple. [Installation](Docs/Installation.md) · [Compatibility](Docs/Compatibility.md)
+
+- **2.9.0** · Codex is off on fresh installs. Enable local quota events or optional account sync. Added history clearing, independent icon artwork, privacy policy and notices.
+- **2.9.1** · Separated device detection, application logic, sensors and graphical tests. Unmapped devices retain basic resource data.
+- **2.9.2** · Added experimental M1–M5 temperature profiles and a user-initiated JSON availability report. Only the base M2 Mac mini has been tested on hardware.
+- **2.9.3** · Added English, Simplified Chinese, system language selection, Celsius/Fahrenheit and currency choices. Stored temperature limits remain in Celsius.
+- **2.9.4** · Updated icons, layouts, bilingual documentation and previews.
+- **2.9.5** · Added CI, issue templates, installation packages, checksums and a separate private release workflow.
+- **3.0.0-beta** · Tested the migration, bilingual controls, missing-CLI path, history reset and clean builds. CLI initialization now reports the app version.
+
+Existing installations retain saved choices. No user action is needed for migration. Historical measurements are local. Energy estimates exclude missing periods. A zero fan reading is inconclusive, and a media power state cannot indicate utilization.
+
+### 中文摘要
+
+3.0 首次提供 MIT 授权的私有分发包。新增中英文、温度单位、币种、M1 至 M5 的候选温度映射与脱敏诊断。新装默认关闭 Codex，升级保留已有设置。可在「设置 → 扩展」清除应用历史。仅基础款 M2 Mac mini 已实机验证。安装包为本地签名，未经 Apple 公证。
+
+## 2.8
+
+Initial repository snapshot. Hardware monitoring, energy estimates, seven-day history, per-sensor alerts and optional Codex displays. See [the implementation plan](PLANS.md) for earlier milestones.

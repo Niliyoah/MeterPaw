@@ -46,3 +46,5 @@ MIT © 2026 Niliyoah. Independent project, unaffiliated with Apple or OpenAI.
 Run `./package.sh` to build and verify an arm64 ZIP, DMG and SHA-256 manifest under `build/distribution/`. CI runs offline tests and validates the packages. Publishing is a separate manual step restricted to this private repository and a matching version tag on main.
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md)
+
+[Changelog](CHANGELOG.md)
