@@ -64,6 +64,21 @@ struct Tests {
         let mini = DeviceProfile(model:"Mac14,3",chip:"Apple M2")
         let unknown = DeviceProfile(model:"?",chip:"Unknown")
         precondition(mini.verified && mini.cpu.count == 8 && !unknown.hasTemperatures)
+        for n in 1...5 {
+            for suffix in [""," Pro"," Max"," Ultra"] {
+                let device = DeviceProfile(model:"Example",chip:"Apple M\(n)"+suffix)
+                let keys = device.cpu + device.gpu
+                precondition(!device.verified && device.hasTemperatures && keys.allSatisfy { $0.utf8.count == 4 })
+                precondition(Set(keys).count == keys.count)
+            }
+        }
+        var sensitive = Sample(time:Date(),cpu:[32,nil],gpu:[nil],error:"PRIVATE")
+        sensitive.filePath = "PRIVATE"
+        let report = SensorReport(mini,sensitive)
+        let encoded = String(decoding:try! report.data(),as:UTF8.self)
+        precondition(report.cpu["Tp05"] == true && report.cpu["Tp0D"] == false && !encoded.contains("PRIVATE"))
+        precondition(!DeviceProfile(model:"?",chip:"Apple M10").hasTemperatures)
+        print("Sensor profiles and minimal diagnostic export OK")
         let reader = QuotaReader()
         let event = #"{"timestamp":"2026-12-29T11:31:18.206Z","type":"event_msg","payload":{"type":"token_count","rate_limits":{"limit_id":"codex","primary":{"used_percent":36,"window_minutes":10080,"resets_at":1799112852},"secondary":null}}}"#
         let eventTime = ISO8601DateFormatter().date(from:"2026-12-29T11:32:00Z")!

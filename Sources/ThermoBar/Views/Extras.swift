@@ -59,6 +59,7 @@ struct PowerPage: View {
 
 struct Extras: View {
     @ObservedObject var monitor: Monitor
+    @State private var exportNote = ""
     @State private var confirm = false
     @State private var result = ""
     @State private var note = ""
@@ -116,6 +117,28 @@ struct Extras: View {
                 Button("断开文件") { monitor.options.source = ""; monitor.options.showFile = false }.buttonStyle(PanelActionStyle())
             }
         }.tile()
+        VStack(alignment:.leading,spacing:8) {
+            Text("传感器诊断").font(.headline)
+            Text("只导出机型、芯片、系统版本和候选测点可用性。文件保存在本机。").font(.caption).foregroundStyle(.secondary)
+            Button("导出诊断 JSON…") {
+                let report = SensorReport(.current,monitor.latest)
+                #if CHECK
+                SettingFrames.intercepted = "diagnostic"
+                #else
+                let panel = NSSavePanel()
+                panel.allowedContentTypes = [.json]
+                panel.nameFieldStringValue = "ThermoBar-Sensors.json"
+                panel.begin { response in
+                    guard response == .OK, let url = panel.url else { return }
+                    do {
+                        try report.data().write(to:url,options:.atomic)
+                        exportNote = "已保存诊断"
+                    } catch { exportNote = error.localizedDescription }
+                }
+                #endif
+            }.buttonStyle(PanelActionStyle()).disabled(monitor.samples.isEmpty)
+            if !exportNote.isEmpty { Text(exportNote).font(.caption) }
+        }.frame(maxWidth:.infinity,alignment:.leading).tile()
         VStack(alignment:.leading,spacing:8) {
             Text("本机历史").font(.headline)
             if confirm {

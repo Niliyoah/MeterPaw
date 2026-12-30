@@ -197,6 +197,9 @@ final class Sensors: @unchecked Sendable {
         let gpu = Self.gpuKeys.map(read)
         if cpu.allSatisfy({ $0 == nil }) && gpu.allSatisfy({ $0 == nil }) { closeSMC() }
         let partial = cpu.contains(nil) || gpu.contains(nil)
+        if !DeviceProfile.current.verified {
+            return Sample(time:Date(),cpu:cpu,gpu:gpu,error:"候选测点 · 未实机验证")
+        }
         return Sample(time: Date(), cpu: cpu, gpu: gpu,
                       error: partial ? "部分测点不可用，正在重试" : nil)
     }
