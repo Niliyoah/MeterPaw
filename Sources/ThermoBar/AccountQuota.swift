@@ -149,6 +149,12 @@ final class QuotaSync {
     }
     func refresh() {
         guard monitor.options.readCodex, active == nil else { return }
+        #if CHECK
+        let now = Date()
+        let window = QuotaWindow(used:34,minutes:10080,resetSeconds:now.timeIntervalSince1970+86400)!
+        monitor.snapshot = Snapshot(quota:Quota(observed:now,windows:[window]),source:.local)
+        updated?()
+        #else
         timer?.invalidate(); timer = nil
         monitor.quotaLoading = true
         let minutes = monitor.options.syncMinutes, id = generation
@@ -183,5 +189,6 @@ final class QuotaSync {
             RunLoop.main.add(t,forMode:.common)
             self.timer = t
         }
+        #endif
     }
 }

@@ -5,6 +5,7 @@ dest="${1:-$PWD/build}"
 scratch="${2:-$dest/obj}"
 app="$dest/ThermoBar.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$scratch/ThermoBar.iconset"
+cp LICENSE THIRD_PARTY_NOTICES.md PRIVACY.md "$app/Contents/Resources/"
 cp Resources/Info.plist "$app/Contents/Info.plist"
 /usr/bin/plutil -lint "$app/Contents/Info.plist"
 flags=(-swift-version 6 -target arm64-apple-macosx14.0 -module-cache-path "$scratch/cache")

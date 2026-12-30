@@ -60,7 +60,7 @@ extension BarGroup {
         case .down: [("arrow.down","下箭头"),("arrow.down.circle","圆形下载"),("arrow.down.to.line","下载")]
         case .up: [("arrow.up","上箭头"),("arrow.up.circle","圆形上传"),("arrow.up.to.line","上传")]
         case .power: [("bolt.fill","闪电"),("bolt.circle","圆形闪电"),("powerplug","插头")]
-        case .codex: [("ring","额度圆环"),("terminal","终端"),("brand","Codex 图标")]
+        case .codex: [("ring","额度圆环"),("terminal","终端"),("brand","代码标记")]
         case .file: [("curlybraces","JSON"),("doc.text","文档"),("chart.bar","图表")]
         }
     }
@@ -79,15 +79,21 @@ extension BarGroup {
 }
 
 @MainActor enum Glyphs {
-    // Use the user's installed app resource at runtime, without redistributing it.
-    static let brand:NSImage? = {
-        let path = "/Applications/ChatGPT.app/Contents/Resources/icon-codex-light.png"
-        guard let url = CGImageSourceCreateWithURL(URL(fileURLWithPath:path) as CFURL,nil),
-              let cg = CGImageSourceCreateThumbnailAtIndex(url,0,[
-                kCGImageSourceCreateThumbnailFromImageAlways:true,
-                kCGImageSourceThumbnailMaxPixelSize:64] as CFDictionary) else { return nil }
-        return NSImage(cgImage:cg,size:NSSize(width:24,height:24))
-    }()
+    // Retain the old identifier for persisted preferences.
+    static let brand:NSImage? = NSImage(size:NSSize(width:24,height:24),flipped:false) { _ in
+        let line = NSBezierPath()
+        for x:CGFloat in [3,21] {
+            let sign:CGFloat = x < 12 ? 1 : -1
+            line.move(to:NSPoint(x:x+5*sign,y:18))
+            line.line(to:NSPoint(x:x,y:12))
+            line.line(to:NSPoint(x:x+5*sign,y:6))
+        }
+        line.lineWidth = 2.8; line.lineCapStyle = .round
+        NSColor.systemTeal.setStroke(); line.stroke()
+        NSColor.systemOrange.setFill()
+        NSBezierPath(ovalIn:CGRect(x:9.5,y:9.5,width:5,height:5)).fill()
+        return true
+    }
     static func get(_ name:String) -> NSImage? {
         if name == "brand",let brand { return brand }
         if name == "ring" { return nil }

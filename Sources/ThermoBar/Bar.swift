@@ -5,12 +5,12 @@ struct Preferences: Codable {
     var probes:[String:ProbeOption]?
     var priceFen:Int?
     var iconOptions:IconPreferences?
-    private var pollMinutes:Int?
+    private var pollMinutes:Int? = 0
     var syncMinutes:Int {
         get { [0,1,5,10,15].contains(pollMinutes ?? 5) ? pollMinutes ?? 5 : 5 }
         set { pollMinutes = newValue }
     }
-    private var localQuota: Bool?
+    private var localQuota: Bool? = false
     private var menuQuota: Bool?
     var readCodex: Bool {
         get { localQuota ?? true }
@@ -48,7 +48,12 @@ struct Preferences: Codable {
         #if CHECK
         return Self()
         #else
-        return restored(UserDefaults.standard.data(forKey: "settings2"))
+        let saved = UserDefaults.standard.data(forKey:"settings2")
+        var p = restored(saved)
+        if saved == nil && UserDefaults.standard.bool(forKey:"historyImported23") {
+            p.readCodex = true; p.syncMinutes = 5
+        }
+        return p
         #endif
     }
 }

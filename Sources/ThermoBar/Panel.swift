@@ -23,6 +23,14 @@ final class Monitor: ObservableObject {
     }
     @Published var snapshot = Snapshot(source:.local)
     var quota:Quota? { snapshot.quota }
+    var clearHistory:(() -> Bool)?
+    func resetReadings() {
+        options.readCodex = false
+        snapshot = Snapshot(source:.local)
+        currentMinute = MinuteMean(); probeMinutes = ProbeMinutes()
+        meter = Electricity(); meter.persist()
+        samples.removeAll(); history.removeAll(); historyRevision += 1
+    }
     var configureQuota:(() -> Void)?
     @Published var quotaLoading = false
     var refreshQuota: (() -> Void)?
@@ -385,6 +393,10 @@ struct Panel: View {
                            items:[(false,"单行"),(true,"双行")])
             SettingChoices(title:"采样间隔", selection:$monitor.options.interval,
                            items:[1,2,5,10].map { ($0,"\($0) 秒") })
+            if !monitor.options.readCodex {
+                Text("启用后读取本机会话中的额度事件。账户同步还会调用已登录的 Codex CLI 联网查询。")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
             Toggle("显示 Codex 剩余额度",isOn:$monitor.options.readCodex).controlProbe("显示额度")
             if monitor.options.readCodex {
                 Toggle("在菜单栏显示 Codex 剩余额度",isOn:$monitor.options.showCodex).controlProbe("菜单栏额度")
@@ -527,7 +539,7 @@ struct Panel: View {
             HStack(spacing: 6) {
                 Image(systemName: "thermometer.medium").foregroundStyle(.secondary)
                 Text("ThermoBar").font(.system(size: 14, weight: .semibold))
-                Text("2.8").font(.caption).foregroundStyle(.secondary)
+                Text(Bundle.main.object(forInfoDictionaryKey:"ThermoBarVersion") as? String ?? "Dev").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button { monitor.page = .settings } label: { Image(systemName:"gearshape") }
                     .buttonStyle(PanelActionStyle(icon:true)).help("设置").accessibilityLabel("设置").controlProbe("设置入口")
@@ -545,7 +557,11 @@ struct Panel: View {
                         Toggle(sample.usage.compact[index].0 + " 占用率", isOn: selection(index))
                     }
                     Divider()
-                    Toggle("Codex 剩余额度", isOn:$monitor.options.showCodex)
+                    if monitor.options.readCodex {
+                        Toggle("Codex 剩余额度", isOn:$monitor.options.showCodex)
+                    } else {
+                        Button("配置 Codex…") { monitor.area = .general; monitor.page = .settings }
+                    }
                     Toggle("芯片功耗", isOn:$monitor.options.showWatts)
                     Toggle("下载速度", isOn:$monitor.options.down)
                     Toggle("上传速度", isOn:$monitor.options.up)

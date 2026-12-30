@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         signal(SIGPIPE,SIG_IGN)
         #if CHECK
+        monitor.options.readCodex = true
         monitor.options.syncMinutes = 0
         #endif
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -48,6 +49,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         monitor.configureQuota = { [weak self] in
             self?.quotaSync.configure()
             self?.prepareHistory()
+        }
+        monitor.clearHistory = { [weak self] in
+            guard let self else { return false }
+            self.historyImport?.cancel()
+            self.quotaSync.stop()
+            self.generation += 1; self.busy = false
+            self.queue.sync { self.sensors.clearTraffic() }
+            self.monitor.resetReadings()
+            #if !CHECK
+            UserDefaults.standard.set(true,forKey:"historyImported23")
+            #endif
+            let ok = self.monitor.trends.erase()
+            self.monitor.historyRevision += 1
+            self.render()
+            return ok
         }
         monitor.changed = { [weak self] in self?.render() }
         monitor.requestRead = { [weak self] in
@@ -104,9 +120,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         historyImport?.cancel()
         monitor.importing = false
         guard monitor.options.readCodex else { return }
-        #if !CHECK
+        #if CHECK
+        return
+        #else
         if UserDefaults.standard.bool(forKey:"historyImported23") { return }
-        #endif
         monitor.importing = true
         historyImport = Task { [weak self] in
             let job = Task.detached(priority:.utility) {
@@ -125,6 +142,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
             self.monitor.importing = false
             self.monitor.historyRevision += 1
         }
+        #endif
     }
     private func saveMinute() {
         monitor.trends.save(monitor.probeMinutes.rows)

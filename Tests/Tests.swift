@@ -173,6 +173,15 @@ struct Tests {
         let finished = bucket.add(Sample(time:eventTime.addingTimeInterval(60),cpu:[90],gpu:[60],error:nil))
         precondition(finished?.values == [33,35,nil,nil,nil])
         print("Passed: local import, one-minute averages, persistence, duplicate windows, gaps, reset and 7-day purge")
+        precondition(!Preferences().readCodex && Preferences().syncMinutes == 0)
+        var old = try! JSONSerialization.jsonObject(with:JSONEncoder().encode(Preferences())) as! [String:Any]
+        old["localQuota"] = nil; old["pollMinutes"] = nil
+        let priorDefault = Preferences.restored(try! JSONSerialization.data(withJSONObject:old))
+        precondition(priorDefault.readCodex && priorDefault.syncMinutes == 5)
+        precondition(probeStore.erase())
+        let erased = await probeStore.readProbe("TW0P",now:when)
+        precondition(erased.rows.isEmpty && !erased.error)
+        print("Privacy defaults, legacy migration and erase OK")
         var legacyStyle = Preferences()
         legacyStyle.twoRows = true
         legacyStyle.order.removeAll { $0 == .codex }

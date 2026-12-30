@@ -171,5 +171,12 @@ final class TrendStore: @unchecked Sendable {
             queue.async { [self] in continuation.resume(returning:query(now:now,quota:false,probe:ProbeKey.period(key))) }
         }
     }
+    func erase() -> Bool {
+        queue.sync {
+            guard open(), sqlite3_exec(db,"DELETE FROM readings",nil,nil,nil) == SQLITE_OK else { return false }
+            failed = false
+            return true
+        }
+    }
     func flush() { queue.sync {} }
 }

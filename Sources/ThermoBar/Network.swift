@@ -56,6 +56,7 @@ final class NetworkReader {
         #endif
         lastWrite = Date()
     }
+    func erase() { traffic = Traffic(); reset() }
     func reset() { previous = nil; save() }
 
     private func counter(_ name: String) -> Counter? {

@@ -59,6 +59,8 @@ struct PowerPage: View {
 
 struct Extras: View {
     @ObservedObject var monitor: Monitor
+    @State private var confirm = false
+    @State private var result = ""
     @State private var note = ""
     var body: some View {
         VStack(alignment:.leading,spacing:10) {
@@ -114,6 +116,22 @@ struct Extras: View {
                 Button("断开文件") { monitor.options.source = ""; monitor.options.showFile = false }.buttonStyle(PanelActionStyle())
             }
         }.tile()
+        VStack(alignment:.leading,spacing:8) {
+            Text("本机历史").font(.headline)
+            if confirm {
+                Text("清除硬件、额度、测点、用电和流量记录，并关闭额度读取？原始会话文件不受影响。")
+                HStack {
+                    Button("取消") { confirm = false }
+                    Button("确认清除",role:.destructive) {
+                        result = monitor.clearHistory?() == true ? "历史已清除" : "清理未完成，请重试"
+                        confirm = false
+                    }
+                }
+            } else {
+                Button("清除历史…") { confirm = true; result = "" }
+                if !result.isEmpty { Text(result) }
+            }
+        }.buttonStyle(PanelActionStyle()).frame(maxWidth:.infinity,alignment:.leading).tile()
     }
 }
 

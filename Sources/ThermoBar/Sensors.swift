@@ -75,6 +75,7 @@ final class Sensors: @unchecked Sendable {
     }
     private let usage = UsageReader()
     private let network = NetworkReader()
+    func clearTraffic() { network.erase() }
     func save() { network.save() }
     private var connection: io_connect_t = 0
     private var verified = Set<String>()
