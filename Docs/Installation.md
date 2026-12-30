@@ -12,7 +12,7 @@ These builds are ad-hoc signed. They do not carry a Developer ID or Apple notari
 
 ## Upgrading from ThermoBar / 从旧版升级
 
-MeterPaw 3.0.1 keeps your preferences and uses the [existing local history](../PRIVACY.md). Quit ThermoBar before opening MeterPaw. Keep only one copy enabled at login. If you cloned the original repository over HTTPS, update its remote with the command below.
+MeterPaw 3.0.1 and later keep your preferences and uses the [existing local history](../PRIVACY.md). Quit ThermoBar before opening MeterPaw. Keep only one copy enabled at login. If you cloned the original repository over HTTPS, update its remote with the command below.
 
 3.0.1 起应用更名为 MeterPaw，沿用原设置与[本机历史](../PRIVACY.md)。启动新版前请退出 ThermoBar。若已开启登录时启动，检查系统登录项，避免两个版本同时运行。原先通过 HTTPS 克隆的仓库可执行以下命令更新远端地址。
 

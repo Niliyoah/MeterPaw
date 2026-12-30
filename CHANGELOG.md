@@ -1,5 +1,13 @@
 # Changelog
 
+## 3.0.2 · 2026-12-30
+
+The four toes of the new paw icon double as gauge marks. An amber needle points to the highlighted toe. When all readings are hidden, the menu bar shows a monochrome version with a needle cutout. Your metrics, preferences and history are unchanged.
+
+新版图标用四个趾垫表示刻度，橙色指针指向高亮趾垫。隐藏所有指标时，菜单栏显示带镂空指针的单色爪印。原有指标、设置和历史记录保持不变。
+
+Ad-hoc signed arm64 build without Apple notarization. [Installation / 安装说明](Docs/Installation.md)
+
 ## 3.0.1 · 2026-12-30
 
 ThermoBar is now **MeterPaw**. The new icon pairs a wolf track with a gauge. The same paw appears when all menu bar readings are hidden.

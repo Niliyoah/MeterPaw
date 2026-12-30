@@ -439,7 +439,8 @@ extension AppDelegate {
             monitor.options.showCodex = false
             monitor.mask = 0
             monitor.options.up = false; monitor.options.down = false
-            if status.button?.image !== pawIcon { exit(10) }
+            guard status.button?.image === pawIcon, pawIcon.isTemplate,
+                  pawIcon.size == NSSize(width: 18, height: 18) else { exit(10) }
             panel.performClose(nil)
             toggle()
         }

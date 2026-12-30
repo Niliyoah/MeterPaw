@@ -2,7 +2,7 @@
 
 # MeterPaw
 
-一只守护 Mac 的小狼爪。
+一只守护 Mac 的小爪子。
 
 [English](README.md) · 简体中文
 
@@ -23,7 +23,7 @@
 
 ## 构建和运行
 
-版本 3.0.1，采用 Swift 6、SwiftUI 和 AppKit。需要 Apple Silicon Mac 和带 Swift 6 编译器的 Xcode。构建目标为 macOS 14 及以上，已在 Mac mini 2023 基础款 M2（Mac14,3，macOS 27.3）验证。
+版本 3.0.2，采用 Swift 6、SwiftUI 和 AppKit。需要 Apple Silicon Mac 和带 Swift 6 编译器的 Xcode。构建目标为 macOS 14 及以上，已在 Mac mini 2023 基础款 M2（Mac14,3，macOS 27.3）验证。
 
 在仓库根目录运行以下命令。构建脚本会生成图标、编译应用并进行本地签名。
 

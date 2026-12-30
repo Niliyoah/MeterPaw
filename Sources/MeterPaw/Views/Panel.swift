@@ -500,7 +500,7 @@ struct Panel: View {
                     Text(L("布局预览")).font(.headline)
                     if let icon = BarText(sample, mask:monitor.mask, options:monitor.options, quota:monitor.quota).picture(monitor.options) {
                         Image(nsImage:icon).resizable().scaledToFit().frame(maxWidth:icon.size.width,maxHeight:icon.size.height)
-                    } else { Image(nsImage:WolfPaw.template) }
+                    } else { Image(nsImage:PawMark.template) }
                     Text(L("在右上角「菜单栏」勾选指标，在「外观」调整顺序。双行模式将相邻两组上下排列。")).font(.caption).foregroundStyle(.secondary)
                 }.frame(maxWidth:.infinity,alignment:.leading).tile()
             }

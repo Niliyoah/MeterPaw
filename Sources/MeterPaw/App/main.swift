@@ -12,7 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     var outsideClick: Any?
     var localEvent: Any?
     var documentHeight = Panel.limit
-    let pawIcon = WolfPaw.template
+    let pawIcon = PawMark.template
     var timer: Timer?
     private var demand:Task<Void,Never>?
     private var generation = 0

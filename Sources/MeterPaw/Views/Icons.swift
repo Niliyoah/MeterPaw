@@ -154,7 +154,7 @@ struct IconSettings: View {
                 if let img = BarText(monitor.latest,mask:monitor.mask,options:monitor.options,quota:monitor.quota).picture(monitor.options) {
                     Image(nsImage:img).frame(height:28)
                 } else {
-                    Image(nsImage:WolfPaw.template).frame(height:28)
+                    Image(nsImage:PawMark.template).frame(height:28)
                 }
             }.frame(height:28)
             HStack(spacing:0) {

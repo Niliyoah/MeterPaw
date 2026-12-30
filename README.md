@@ -35,7 +35,7 @@ Quit any existing instance before opening a new build. The icon and application 
 
 ## Use
 
-Open the menu bar item and choose **Menu Bar** to select metrics. Settings → Style controls language, units, colors and ordering. Settings → General controls sampling and quota access. Settings → Extras includes a local diagnostic export and history reset. The panel follows the chosen language and is scrollable on smaller screens.
+When all readings are hidden, the menu bar shows a monochrome paw with a needle cutout. Open the menu bar item and choose **Menu Bar** to select metrics. Settings → Style controls language, units, colors and ordering. Settings → General controls sampling and quota access. Settings → Extras includes a local diagnostic export and history reset. The panel follows the chosen language and is scrollable on smaller screens.
 
 Run `./test.sh --ui` only in a graphical session on the tested machine. It opens an interactive test panel, uses synthetic quota values and saves captures under the ignored build directory. Avoid interacting with it during the run.
 
