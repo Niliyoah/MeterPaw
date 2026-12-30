@@ -151,7 +151,7 @@ private let englishText:[String:String] = [
     "分": "¢",
     "近 7 天合计": "7-day cost",
     "按记录日均折算 30 天": "30-day projection",
-    "点日期查看详情。CPU 和 GPU 占用均低于 10% 计为低负载。按 PSTR 估算，仅含有效采样时段，休眠和漏采不计。默认每度 0.60 元，修改后按新电价重算。": "Select a date for details. Idle means CPU and GPU below 10%. Only measured PSTR intervals count. Sleep and gaps are excluded.",
+    "低负载指 CPU、GPU 均低于 10%。按 PSTR 估算，休眠与漏采不计。切换币种不会换汇。": "Idle means CPU and GPU below 10%. PSTR excludes sleep and gaps. No currency conversion.",
     "平均功耗": "Power",
     "本次采样间隔": "Sample interval",
     "芯片整体": "Entire chip",

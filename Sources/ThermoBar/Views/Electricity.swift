@@ -90,7 +90,7 @@ struct ElectricityPage:View {
         let focus = selected.flatMap { dates.contains($0) ? $0 : nil } ?? today
         let d = days.first { $0.id == focus }
         let sum = days.reduce(0.0) { $0 + $1.cost(price) }
-        VStack(spacing:8) {
+        VStack(spacing:5) {
             HStack {
                 Text(L("近 7 天 · Wh")).font(.headline)
                 Spacer()
@@ -108,7 +108,7 @@ struct ElectricityPage:View {
                                 .frame(width:22,height:entry.map { max(2,$0.wh/top*65) } ?? 0)
                             Text(date == today ? L("今天") : "\(cal.component(.month,from:date))/\(cal.component(.day,from:date))")
                                 .font(.caption)
-                        }.frame(maxWidth:.infinity,minHeight:108,alignment:.bottom)
+                        }.frame(maxWidth:.infinity,minHeight:96,alignment:.bottom)
                             .padding(.vertical,4)
                             .background(Color.teal.opacity(date == focus ? 0.12 : 0),in:RoundedRectangle(cornerRadius:6))
                             .contentShape(Rectangle())
@@ -121,7 +121,7 @@ struct ElectricityPage:View {
             LabeledContent(L("低负载 / 活跃均值"),value:Energy.watts(d?.idle.mean)+" / "+Energy.watts(d?.active.mean))
             LabeledContent(L("当日电费估算"),value:money(d?.cost(price)))
         }.monospacedDigit().tile()
-        VStack(spacing:8) {
+        VStack(spacing:5) {
             HStack {
                 Text(L("电价 / 度")+" · "+monitor.options.currency.rawValue)
                 Spacer()
@@ -131,7 +131,7 @@ struct ElectricityPage:View {
             LabeledContent(L("近 7 天合计"),value:days.isEmpty ? "—" : money(sum))
             LabeledContent(L("按记录日均折算 30 天"),value:days.isEmpty ? "—" : money(sum*30/Double(days.count)))
         }.monospacedDigit().tile()
-        Text(L("点日期查看详情。CPU 和 GPU 占用均低于 10% 计为低负载。按 PSTR 估算，仅含有效采样时段，休眠和漏采不计。默认每度 0.60 元，修改后按新电价重算。"))
+        Text(L("低负载指 CPU、GPU 均低于 10%。按 PSTR 估算，休眠与漏采不计。切换币种不会换汇。"))
             .font(.caption).foregroundStyle(.secondary)
     }
 }

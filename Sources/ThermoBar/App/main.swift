@@ -316,8 +316,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         let probes = Set(keys + (thermal && monitor.heatTab == .advanced ? monitor.browse.visible(monitor.options) : []))
         let list = panel.isShown && monitor.page == .tasks
         queue.async { [sensors, self] in
+            #if CHECK
+            var safe = sensors.sample(source:source,board:board,probes:probes,media:media)
+            safe.link.ip = "—"
+            let sample = safe
+            let rows = sensors.tasks(list).map { TaskRow(id:$0.id,name:"Demo",rss:$0.rss,load:$0.load) }
+            #else
             let sample = sensors.sample(source:source,board:board,probes:probes,media:media)
             let rows = sensors.tasks(list)
+            #endif
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.generation == id else { return }
                 self.busy = false

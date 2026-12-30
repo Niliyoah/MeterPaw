@@ -304,7 +304,7 @@ struct SettingChoices<Value: Hashable>: View {
 
     var body: some View {
         HStack(spacing:8) {
-            Text(title).frame(width:80,alignment:.leading)
+            Text(title).lineLimit(1).minimumScaleFactor(0.78).frame(width:80,alignment:.leading)
             HStack(spacing:0) {
                 ForEach(items.indices, id:\.self) { index in
                     let item = items[index]
@@ -478,12 +478,12 @@ struct Panel: View {
             switch monitor.area {
             case .icons: IconSettings(monitor:monitor)
             case .appearance:
-                Appearance(monitor:monitor)
                 VStack(spacing:6) {
                     SettingChoices(title:L("语言"),selection:$monitor.options.language,
                         items:[(.system,L("系统默认")),(.zh,"中文"),(.en,"English")])
                     SettingChoices(title:L("温标"),selection:$monitor.options.fahrenheit,items:[(false,"°C"),(true,"°F")])
                 }.tile()
+                Appearance(monitor:monitor)
             case .alerts: Rules(monitor:monitor)
             case .extras: Extras(monitor:monitor)
             case .general:
@@ -530,7 +530,7 @@ struct Panel: View {
                 HStack(spacing:0) {
                     ForEach(SettingsArea.allCases, id: \.self) { area in
                         PanelTab(selected:monitor.area == area, height:36, action:{ monitor.area = area }) {
-                            Text(L(area.rawValue)).font(.system(size:13, weight:monitor.area == area ? .semibold : .regular))
+                            Text(L(area.rawValue)).lineLimit(1).minimumScaleFactor(0.8).font(.system(size:13, weight:monitor.area == area ? .semibold : .regular))
                         }
                         #if CHECK
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("panel")) } action: {

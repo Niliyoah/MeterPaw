@@ -17,6 +17,19 @@ func render(_ size: Int) -> Data {
     NSColor.white.withAlphaComponent(0.17).setStroke()
     base.lineWidth = 5
     base.stroke()
+    NSGraphicsContext.saveGraphicsState()
+    base.addClip()
+    NSGradient(starting: NSColor.systemTeal.withAlphaComponent(0.25),ending: NSColor.clear)!
+        .draw(fromCenter:CGPoint(x:710,y:810),radius:0,toCenter:CGPoint(x:710,y:810),radius:510,options:[])
+    NSGraphicsContext.restoreGraphicsState()
+    for i in 0...4 {
+        let tick = NSBezierPath()
+        let y = 430 + CGFloat(i)*66
+        tick.move(to:CGPoint(x:486,y:y)); tick.line(to:CGPoint(x:i%2 == 0 ? 539 : 518,y:y))
+        tick.lineWidth = 12; tick.lineCapStyle = .round
+        NSColor.white.withAlphaComponent(0.50).setStroke()
+        tick.stroke()
+    }
     func stem(_ x: CGFloat,_ y: CGFloat,_ width: CGFloat,_ color: NSColor) {
         let line = NSBezierPath()
         line.move(to: CGPoint(x: x, y: 360))
@@ -35,6 +48,8 @@ func render(_ size: Int) -> Data {
         stem(x,height-34,67,color)
         color.setFill()
         NSBezierPath(ovalIn: CGRect(x: x-72,y: 286,width: 144,height: 144)).fill()
+        NSColor.white.withAlphaComponent(0.65).setFill()
+        NSBezierPath(ovalIn:CGRect(x:x-42,y:378,width:23,height:23)).fill()
     }
     NSGraphicsContext.restoreGraphicsState()
     return bitmap.representation(using: .png, properties: [:])!

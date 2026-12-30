@@ -1,54 +1,42 @@
 # ThermoBar
 
-一款为 Apple M2 Mac mini 开发的 macOS 菜单栏监控工具。可按需组合温度、资源占用、功耗、网速和 Codex 剩余额度，支持单行与双行布局。
+English · [简体中文](README.zh-CN.md) · [MIT](LICENSE)
 
-| 传感器 | 实时功耗 | 每日用电 |
+A native Swift menu bar monitor for Apple Silicon. Pair CPU and GPU temperatures on two rows, track energy by day, and optionally follow Codex quota windows. No administrator account is required for sampling.
+
+[Install](Docs/Installation.md) · [Hardware support](Docs/Compatibility.md) · [Privacy](PRIVACY.md) · [Architecture](Docs/Architecture.md)
+
+| Sensors | Live power | Daily energy |
 | --- | --- | --- |
-| ![传感器](Docs/Images/Board28.png) | ![实时功耗](Docs/Images/Power28.png) | ![每日用电](Docs/Images/Daily28.png) |
+| ![Sensors](Docs/Images/Sensors-en.png) | ![Power](Docs/Images/Power-en.png) | ![Energy](Docs/Images/Energy-en.png) |
 
-## 功能
+## Highlights
 
-- 查看 CPU 各核心、GPU、SSD、Wi-Fi 与电源管理芯片温度，以及风扇反馈和系统热状态。
-- 按需查看内存、硬盘、网络和进程。收藏高级测点后可设置别名、菜单栏显示和超限提醒。
-- 查看最近 7 天的硬件趋势和每日用电估算，按自定义电价计算费用。
-- 可选接入 Codex，查看剩余额度、重置时间、阶梯曲线和按重置周期分段的每日消耗。
+- Check per-core load, memory pressure, disk throughput and network rates. Pin selected readings or use an icon-only layout.
+- Inspect temperatures, fan feedback and thermal pressure. Save sensor aliases, set limits and explore up to seven days of local history.
+- Review measured coverage, energy and estimated cost. Pick Celsius or Fahrenheit and a currency in settings.
+- Enable Codex explicitly for local quota events or signed-in CLI sync. Daily usage handles resets within a day.
 
-## 构建和运行
+## Build from source
 
-版本 2.8，采用 Swift 6、SwiftUI 和 AppKit。需要 Apple Silicon Mac 和带 Swift 6 编译器的 Xcode。构建目标为 macOS 14 及以上，已在 Mac mini 2023 基础款 M2（Mac14,3，macOS 27.3）验证。
-
-在仓库根目录运行以下命令。构建脚本会生成图标、编译应用并进行本地签名。
+Use Apple Silicon and an Xcode toolchain with Swift 6. The deployment target is macOS 14. The fully tested machine is a Mac mini M2 (Mac14,3) running macOS 27.3. Other M1–M5 profiles are experimental. Private hardware interfaces can change between OS releases.
 
 ```sh
+./test.sh
 ./build.sh
 open build/ThermoBar.app
 ```
 
-应用启动后常驻菜单栏。若已有旧版在运行，请先退出旧版，避免多个实例同时写入本地数据。
+Quit any existing instance before opening a new build. The icon and application are built locally without third-party package downloads. Builds use ad-hoc signing. See [installation notes](Docs/Installation.md) for Gatekeeper and checksum details.
 
-## 测试
+## Use
 
-```sh
-./test.sh
-```
+Open the menu bar item and choose **Menu Bar** to select metrics. Settings → Style controls language, units, colors and ordering. Settings → General controls sampling and quota access. Settings → Extras includes a local diagnostic export and history reset. The panel follows the chosen language and is scrollable on smaller screens.
 
-在支持的 M2 图形会话中可另行运行 `./test.sh --ui`。界面测试会临时创建菜单栏项目，读取本机近 7 天的额度事件并切换面板。预览输出至 `build/previews/`，可能含本地 IP 或额度信息，分享前请检查。
+Run `./test.sh --ui` only in a graphical session on the tested machine. It opens an interactive test panel, uses synthetic quota values and saves captures under the ignored build directory. Avoid interacting with it during the run.
 
-## 兼容性和隐私
+## Project notes
 
-- AppleSMC、HID、IOReport 读数依赖机型及系统版本。芯片分项功耗仅适配指定的 M2 驱动。原始测点可能重复，风扇反馈为零时无法确认实际转速。工具只读硬件状态。
-- 用电量按应用运行期间的有效功率样本估算。媒体引擎功耗缺测时显示驱动电源档位，档位无法换算为使用率。
-- Codex 账户同步默认每 5 分钟通过已登录的本机 CLI 查询。可在「设置 → 通用」改为仅本机记录或关闭额度读取。应用不保存登录凭据或对话内容。历史数据留在本机。
-- 本仓库只收录源码、构建工具、测试与文档。运行记录、历史数据库、构建产物和回退副本不随仓库发布。
+[Implementation plan](PLANS.md) · [Specification](SPEC.md) · [Validation](VALIDATION.md) · [Chinese user guide](Docs/UserGuide.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
-## 项目结构
-
-| 路径 | 内容 |
-| --- | --- |
-| [Sources/ThermoBar](Sources/ThermoBar) | 应用入口、界面、硬件采集、历史及额度同步 |
-| [Resources](Resources) | 应用配置 |
-| [Tools](Tools) | 图标生成器、JSON 指标示例 |
-| [Tests](Tests) | 离线回归测试 |
-| [Docs](Docs) | 使用指南与界面预览 |
-
-[使用指南](Docs/UserGuide.md) · [实施计划](PLANS.md) · [产品规格](SPEC.md) · [验证记录](VALIDATION.md)
+MIT © 2026 Niliyoah. Independent project, unaffiliated with Apple or OpenAI.

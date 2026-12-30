@@ -387,8 +387,13 @@ extension AppDelegate {
         }
     }
     private func checkPage(_ step: Int) {
-        let pages = Page.allCases + [.settings,.settings,.settings,.home,.home,.settings,.home,.home,.home,.home,.home,.home,.home,.tasks,.tasks,.memory,.history,.history,.history,.thermal,.thermal,.thermal,.thermal,.energy,.energy]
+        let pages = Page.allCases + [.settings,.settings,.settings,.home,.home,.settings,.home,.home,.home,.home,.home,.home,.home,.tasks,.tasks,.memory,.history,.history,.history,.thermal,.thermal,.thermal,.thermal,.energy,.energy,.home,.thermal,.thermal,.energy,.energy,.settings,.settings,.settings,.history,.home,.thermal,.settings]
         if step == pages.count {
+            monitor.options.language = .zh
+            monitor.options.fahrenheit = false
+            monitor.options.currency = .CNY
+            monitor.options.readCodex = true
+            monitor.heatTab = .cores
             monitor.powerTab = .live
             print("Sync result",monitor.snapshot.source.rawValue,monitor.snapshot.issue?.rawValue ?? "OK",monitor.snapshot.lastSuccess != nil)
             print("Manual sync advanced time",lastSync != nil && (monitor.snapshot.lastSuccess ?? .distantPast) > (lastSync ?? .distantFuture))
@@ -399,7 +404,13 @@ extension AppDelegate {
         monitor.page = pages[step]
         if pages[step] == .settings {
             let areas: [SettingsArea] = [.general,.appearance,.alerts,.extras]
-            monitor.area = step == 14 ? .icons : areas[step - Page.allCases.count + 1]
+            switch step {
+            case 14: monitor.area = .icons
+            case 39,45: monitor.area = .general
+            case 40: monitor.area = .appearance
+            case 41: monitor.area = .extras
+            default: monitor.area = areas[step - Page.allCases.count + 1]
+            }
         }
         monitor.options.runner = step == 2 ? 1 : 0
         if step == 2 {
@@ -464,6 +475,21 @@ extension AppDelegate {
         }
         if step == 32 { monitor.options.probes = nil; monitor.browse = ProbeWindow(); monitor.heatTab = .cores }
         if step == 33 { monitor.powerTab = .daily }
+        if step == 34 {
+            monitor.options.language = .en
+            monitor.options.fahrenheit = true
+            monitor.options.currency = .USD
+            monitor.options.names = true; monitor.options.showCodex = true
+            monitor.mask = 48
+        }
+        if step == 35 { monitor.heatTab = .board }
+        if step == 36 { monitor.heatTab = .cooling }
+        if step == 37 { monitor.powerTab = .live }
+        if step == 38 { monitor.powerTab = .daily }
+        if step == 42 { monitor.showQuotaHistory() }
+        if step == 43 { monitor.options.readCodex = false }
+        if step == 44 { monitor.heatTab = .cores }
+        if step == 45 { monitor.options.language = .zh }
         DispatchQueue.main.asyncAfter(deadline:.now()+(step >= 28 ? 0.85 : 0.48)) {
             guard self.panel.isShown, let view = self.panel.contentViewController?.view,
                   let window = view.window, let screen = window.screen else { exit(2) }
@@ -495,6 +521,8 @@ extension AppDelegate {
                 guard e.ram.watts != nil, e.decoder.state != nil || e.decoder.watts != nil,
                       e.encoder.state != nil || e.encoder.watts != nil, view.bounds.height < Panel.limit else { exit(33) }
             }
+            if (34...44).contains(step) && (!Display.english || Display.unit != "°F") { exit(34) }
+            if step == 43 && self.monitor.quota != nil { exit(35) }
             let path = CommandLine.arguments[1] + "/" + String(step)
             if let bitmap = view.bitmapImageRepForCachingDisplay(in:view.bounds) {
                 view.cacheDisplay(in:view.bounds,to:bitmap)
