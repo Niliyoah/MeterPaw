@@ -1,0 +1,8 @@
+{
+  "title": "构建任务示例",
+  "metricsBarValue": "构建 3/5",
+  "metrics": [
+    {"title": "通过", "formattedValue": "3"},
+    {"title": "待运行", "formattedValue": "2"}
+  ]
+}

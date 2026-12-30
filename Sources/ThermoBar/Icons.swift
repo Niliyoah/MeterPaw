@@ -1,0 +1,215 @@
+import SwiftUI
+import ImageIO
+
+enum IconTint: String, Codable, CaseIterable {
+    case system = "单色", category = "分类", smart = "智能"
+}
+struct IconPreferences: Codable, Equatable {
+    var enabled = true
+    var navigation = true
+    var size = 0
+    var gap = 0
+    var tint = IconTint.smart
+    var picks = [String:String]()
+    var quotaColors = true
+    var hidePercent = false
+    func symbol(_ group:BarGroup) -> String {
+        picks[group.rawValue] ?? group.choices[0].0
+    }
+    func warn(_ group:BarGroup, remaining:Double?, hot:Bool, busy:Bool) -> NSColor? {
+        if tint == .system { return nil }
+        if group == .codex, quotaColors, let remaining {
+            if remaining < 20 { return .systemRed }
+            if remaining < 50 { return .systemOrange }
+            return .systemGreen
+        }
+        if tint == .category { return group.color }
+        if hot { return .systemRed }
+        if busy { return .systemOrange }
+        return nil
+    }
+}
+extension Preferences {
+    var icons: IconPreferences {
+        get { iconOptions ?? IconPreferences() }
+        set { iconOptions = newValue }
+    }
+}
+extension Page {
+    var icon:String {
+        switch self {
+        case .home: "square.grid.2x2"
+        case .thermal: "thermometer.medium"
+        case .energy: "bolt.fill"
+        case .memory: "memorychip"
+        case .disk: "internaldrive"
+        case .network: "network"
+        case .tasks: "list.bullet.rectangle"
+        case .history: "chart.xyaxis.line"
+        case .settings: "gearshape"
+        }
+    }
+}
+extension BarGroup {
+    var choices:[(String,String)] {
+        switch self {
+        case .cpu: [("cpu","芯片"),("cpu.fill","实心芯片"),("thermometer.medium","温度计"),("gauge.with.dots.needle.50percent","仪表")]
+        case .gpu: [("square.3.layers.3d","图层"),("display","屏幕"),("square.stack.3d.up","堆叠"),("thermometer.medium","温度计")]
+        case .memory: [("memorychip","内存条"),("memorychip.fill","实心内存条"),("chart.bar.fill","柱形图")]
+        case .disk: [("internaldrive","硬盘"),("internaldrive.fill","实心硬盘"),("externaldrive","驱动器")]
+        case .down: [("arrow.down","下箭头"),("arrow.down.circle","圆形下载"),("arrow.down.to.line","下载")]
+        case .up: [("arrow.up","上箭头"),("arrow.up.circle","圆形上传"),("arrow.up.to.line","上传")]
+        case .power: [("bolt.fill","闪电"),("bolt.circle","圆形闪电"),("powerplug","插头")]
+        case .codex: [("ring","额度圆环"),("terminal","终端"),("brand","Codex 图标")]
+        case .file: [("curlybraces","JSON"),("doc.text","文档"),("chart.bar","图表")]
+        }
+    }
+    var color:NSColor {
+        switch self {
+        case .cpu: .systemOrange
+        case .gpu: .systemTeal
+        case .memory: .systemPurple
+        case .disk: .systemBlue
+        case .up,.down: .systemGreen
+        case .power: .systemYellow
+        case .codex: .systemMint
+        case .file: .systemIndigo
+        }
+    }
+}
+
+@MainActor enum Glyphs {
+    // Use the user's installed app resource at runtime, without redistributing it.
+    static let brand:NSImage? = {
+        let path = "/Applications/ChatGPT.app/Contents/Resources/icon-codex-light.png"
+        guard let url = CGImageSourceCreateWithURL(URL(fileURLWithPath:path) as CFURL,nil),
+              let cg = CGImageSourceCreateThumbnailAtIndex(url,0,[
+                kCGImageSourceCreateThumbnailFromImageAlways:true,
+                kCGImageSourceThumbnailMaxPixelSize:64] as CFDictionary) else { return nil }
+        return NSImage(cgImage:cg,size:NSSize(width:24,height:24))
+    }()
+    static func get(_ name:String) -> NSImage? {
+        if name == "brand",let brand { return brand }
+        if name == "ring" { return nil }
+        let s = NSImage(systemSymbolName:name,accessibilityDescription:nil) ??
+            NSImage(systemSymbolName:"terminal",accessibilityDescription:nil)
+        return s?.withSymbolConfiguration(NSImage.SymbolConfiguration(pointSize:16,weight:.medium)) ?? s
+    }
+}
+
+struct BarGlyph {
+    let image:NSImage?
+    let brand:Bool
+    let color:NSColor
+    let ring:Double?
+    let amount:CGFloat
+    func draw(x:CGFloat, center:CGFloat) {
+        let rect = CGRect(x:x,y:center-amount/2,width:amount,height:amount)
+        NSGraphicsContext.saveGraphicsState()
+        defer { NSGraphicsContext.restoreGraphicsState() }
+        if let image {
+            let k = min(amount/image.size.width,amount/image.size.height)
+            let w = image.size.width*k, h = image.size.height*k
+            let target = CGRect(x:rect.midX-w/2,y:rect.midY-h/2,width:w,height:h)
+            image.draw(in:target,from:.zero,operation:.sourceOver,fraction:1)
+            if !brand { color.setFill(); target.fill(using:.sourceAtop) }
+        } else {
+            let stroke = max(1.5,amount*0.17)
+            let circle = rect.insetBy(dx:stroke/2,dy:stroke/2)
+            let border = NSBezierPath(ovalIn:circle)
+            border.lineWidth = stroke
+            color.withAlphaComponent(0.27).setStroke()
+            border.stroke()
+            if let ring, ring > 0 {
+                let arc = NSBezierPath()
+                arc.appendArc(withCenter:NSPoint(x:rect.midX,y:rect.midY),radius:circle.width/2,
+                              startAngle:90,endAngle:90-360*ring,clockwise:true)
+                color.setStroke(); arc.lineWidth = stroke; arc.lineCapStyle = .butt; arc.stroke()
+            } else if ring == nil {
+                color.setFill()
+                CGRect(x:rect.midX-amount*0.18,y:rect.midY-0.6,width:amount*0.36,height:1.2).fill()
+            }
+        }
+    }
+}
+
+struct IconSettings: View {
+    @ObservedObject var monitor:Monitor
+    var body:some View {
+        let mode = monitor.options.icons
+        VStack(alignment:.leading,spacing:4) {
+            HStack {
+                Text("菜单栏预览").font(.headline)
+                Spacer()
+                Button("恢复图标默认值") { monitor.options.icons = IconPreferences() }.buttonStyle(PanelActionStyle()).controlProbe("恢复图标")
+            }
+            // Reserve the two-line preview height so the buttons stay under the pointer.
+            ScrollView(.horizontal,showsIndicators:false) {
+                if let img = BarText(monitor.latest,mask:monitor.mask,options:monitor.options,quota:monitor.quota).picture(monitor.options) {
+                    Image(nsImage:img).frame(height:28)
+                } else {
+                    Image(systemName:"thermometer.medium").frame(height:28)
+                }
+            }.frame(height:28)
+            HStack(spacing:0) {
+                PanelTab(selected:false, height:36, action:{
+                    monitor.options.icons.enabled = false; monitor.options.names = true
+                }) { Text("纯文字") }
+                PanelTab(selected:false, height:36, action:{
+                    monitor.options.icons.enabled = true; monitor.options.names = false
+                }) { Text("图标与数值") }
+                PanelTab(selected:false, height:36, action:{
+                    monitor.options.icons.enabled = true; monitor.options.names = false
+                    monitor.options.twoRows = true; monitor.options.icons.gap = -1
+                }) { Text("紧凑双行") }
+            }
+            .background(.primary.opacity(0.06),in:RoundedRectangle(cornerRadius:9))
+            #if CHECK
+            .onGeometryChange(for:CGRect.self) { $0.frame(in:.named("panel")) } action: {
+                SettingFrames.rows["快捷样式"] = $0
+            }
+            #endif
+            Toggle("菜单栏图标",isOn:$monitor.options.icons.enabled)
+            Toggle("显示指标名称",isOn:$monitor.options.names)
+            Toggle("面板导航图标",isOn:$monitor.options.icons.navigation)
+        }.tile()
+        if mode.enabled {
+            VStack(spacing:6) {
+                SettingChoices(title:"图标大小", selection:$monitor.options.icons.size,
+                               items:[(-1,"小"),(0,"中"),(1,"大")])
+                SettingChoices(title:"组间距", selection:$monitor.options.icons.gap,
+                               items:[(-1,"紧凑"),(0,"标准"),(1,"宽松")])
+                SettingChoices(title:"图标颜色", selection:$monitor.options.icons.tint,
+                               items:IconTint.allCases.map { ($0,$0.rawValue) })
+                if mode.tint == .smart {
+                    Text("温度达到提醒阈值时标红，占用过高或剩余空间过低时标橙。").font(.caption).foregroundStyle(.secondary)
+                }
+            }.tile()
+            VStack(alignment:.leading,spacing:9) {
+                choose(.codex)
+                if mode.symbol(.codex) == "ring" {
+                    Toggle("仅显示圆环，隐藏数字",isOn:$monitor.options.icons.hidePercent)
+                }
+                Toggle("额度颜色按剩余量变化",isOn:$monitor.options.icons.quotaColors).disabled(mode.tint == .system)
+                Text("剩余 50% 及以上为绿色，20% 至不足 50% 为橙色，低于 20% 为红色。多周期取最低剩余比例。")
+                    .font(.caption).foregroundStyle(.secondary)
+            }.tile()
+            VStack(spacing:9) {
+                ForEach(BarGroup.allCases.filter { $0 != .codex }) { group in choose(group) }
+            }.tile()
+        }
+    }
+    @ViewBuilder private func choose(_ group:BarGroup) -> some View {
+        let options = group.choices
+        let selected = monitor.options.icons.symbol(group)
+        let symbol = selected == "ring" ? "circle.dashed" : selected == "brand" ? "app" : selected
+        let name = options.first(where:{ $0.0 == selected })?.1 ?? options[0].1
+        PanelMenuRow(title:group.rawValue, value:name, symbol:symbol) {
+            Picker(group.rawValue,selection:Binding(get:{monitor.options.icons.symbol(group)},set:{monitor.options.icons.picks[group.rawValue] = $0})) {
+                ForEach(options.indices,id:\.self) { i in
+                    Label(options[i].1,systemImage:options[i].0 == "ring" ? "circle.dashed" : options[i].0 == "brand" ? "app" : options[i].0).tag(options[i].0)
+                }
+            }.pickerStyle(.inline)
+        }
+    }
+}
