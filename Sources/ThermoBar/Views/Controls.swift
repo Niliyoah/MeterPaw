@@ -83,8 +83,12 @@ struct PanelStepper: View {
     var prefix = ""
     var step = 1
 
+    private var displayed:String {
+        if suffix == "°C" { return Sample.temp(Double(value)) }
+        return "\(value) \(suffix)"
+    }
     private func change(_ up: Bool) -> some View {
-        let name = title + (up ? "增加" : "减少")
+        let name = title + (up ? L("增加") : L("减少"))
         return Button {
             value = min(range.upperBound,max(range.lowerBound,value + (up ? step : -step)))
         } label: {
@@ -94,14 +98,14 @@ struct PanelStepper: View {
         .buttonRepeatBehavior(.enabled)
         .disabled(up ? value >= range.upperBound : value <= range.lowerBound)
         .accessibilityLabel(name)
-        .accessibilityValue("\(value) \(suffix)")
+        .accessibilityValue(displayed)
         .help(name)
         .controlProbe(name)
     }
     var body: some View {
         HStack(spacing:4) {
             change(false)
-            Text("\(prefix)\(value) \(suffix)").monospacedDigit()
+            Text(prefix + displayed).minimumScaleFactor(0.75).monospacedDigit()
                 .lineLimit(1).frame(width:78)
             change(true)
         }

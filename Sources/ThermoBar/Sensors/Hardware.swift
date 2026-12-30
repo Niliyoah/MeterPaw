@@ -6,9 +6,9 @@ struct MemoryDetail {
     var pressure: Int32?
     var state: String {
         switch pressure {
-        case 1: "正常"
-        case 2: "偏高"
-        case 4: "紧张"
+        case 1: L("正常")
+        case 2: L("偏高")
+        case 4: L("紧张")
         default: "—"
         }
     }
@@ -103,5 +103,5 @@ extension Sample {
     var cpuLoad: Double? { usage.cpu }
     var gpuLoad: Double? { usage.gpu }
     func group(_ offset: Int) -> Double? { Sample.mean(Array(usage.cores.dropFirst(offset).prefix(4))) }
-    static func temp(_ value: Double?) -> String { value.map { String(format:"%.1f °C",$0) } ?? "—" }
+    static func temp(_ value: Double?) -> String { value.map { String(format:"%.1f ",Display.temperature($0)) + Display.unit } ?? "—" }
 }

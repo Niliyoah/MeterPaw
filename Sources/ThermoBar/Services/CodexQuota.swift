@@ -25,9 +25,9 @@ struct QuotaWindow: Decodable, Equatable {
     var remaining: Double { max(0,min(100,100-used)) }
     var period: String { Self.duration(minutes) }
     static func duration(_ minutes:Int) -> String {
-        if minutes % 1440 == 0 { return "\(minutes/1440) 天" }
-        if minutes % 60 == 0 { return "\(minutes/60) 小时" }
-        return "\(minutes) 分钟"
+        if minutes % 1440 == 0 { return (Display.english ? "\(minutes/1440)d" : "\(minutes/1440) 天") }
+        if minutes % 60 == 0 { return (Display.english ? "\(minutes/60)h" : "\(minutes/60) 小时") }
+        return (Display.english ? "\(minutes) min" : "\(minutes) 分钟")
     }
     func percent(at now:Date) -> String {
         guard reset > now else { return "—" }
@@ -46,9 +46,9 @@ struct Quota: Equatable {
     }
     func tooltip(at now:Date, source:QuotaSource = .local) -> String {
         let values = windows.map { w in
-            w.period + "剩余 " + w.percent(at:now) + " · " + (w.reset > now ? Self.date(w.reset) + " 重置" : "等待新周期数据")
+            w.period + L("剩余 ") + w.percent(at:now) + " · " + (w.reset > now ? Self.date(w.reset) + L(" 重置") : L("等待新周期数据"))
         }
-        return "Codex · " + source.rawValue + " " + Self.syncDate(observed) + "\n" + values.joined(separator:"\n")
+        return "Codex · " + L(source.rawValue) + " " + Self.syncDate(observed) + "\n" + values.joined(separator:"\n")
     }
     static func syncDate(_ time:Date) -> String {
         let f = DateFormatter()
@@ -179,20 +179,20 @@ struct QuotaCard: View {
         VStack(alignment:.leading,spacing:8) {
             HStack(spacing:6) {
                 Image(systemName:"terminal").foregroundStyle(.teal)
-                Text("Codex 剩余额度").font(.headline)
+                Text(L("Codex 剩余额度")).font(.headline)
                 Spacer()
                 if loading {
-                    Text(online ? "同步中…" : "读取中…").font(.caption).foregroundStyle(.secondary)
+                    Text(online ? L("同步中…") : L("读取中…")).font(.caption).foregroundStyle(.secondary)
                 } else if let q = quota {
-                    Text(snapshot.source.rawValue + " " + Quota.syncDate(q.observed)).font(.caption)
+                    Text(L(snapshot.source.rawValue) + " " + Quota.syncDate(q.observed)).font(.caption)
                         .foregroundStyle(q.stale(at:now) ? Color.orange : Color.secondary)
                 }
                 Button(action:history) { Image(systemName:"chart.xyaxis.line") }
-                    .buttonStyle(PanelActionStyle(icon:true)).accessibilityLabel("额度历史")
-                    .help("查看近 7 天额度").controlProbe("额度历史")
+                    .buttonStyle(PanelActionStyle(icon:true)).accessibilityLabel(L("额度历史"))
+                    .help(L("查看近 7 天额度")).controlProbe("额度历史")
                 Button(action:refresh) { Image(systemName:"arrow.clockwise") }
-                    .buttonStyle(PanelActionStyle(icon:true)).accessibilityLabel("刷新额度").controlProbe("刷新额度")
-                    .disabled(loading).help(online ? "立即查询 Codex 账户" : "重新读取本机记录")
+                    .buttonStyle(PanelActionStyle(icon:true)).accessibilityLabel(L("刷新额度")).controlProbe("刷新额度")
+                    .disabled(loading).help(online ? L("立即查询 Codex 账户") : L("重新读取本机记录"))
             }
             if let q = quota {
                 ForEach(q.windows.indices,id:\.self) { i in
@@ -202,19 +202,19 @@ struct QuotaCard: View {
                         Text(w.percent(at:now)).fontWeight(.semibold).monospacedDigit()
                         if now < w.reset {
                             ProgressView(value:w.remaining,total:100).tint(w.remaining <= 15 ? .orange : .teal)
-                            Text(Quota.date(w.reset) + " 重置").font(.caption).foregroundStyle(.secondary)
-                        } else { Spacer(); Text("已过重置时间，等待新记录").font(.caption).foregroundStyle(.secondary) }
+                            Text(Quota.date(w.reset) + L(" 重置")).font(.caption).foregroundStyle(.secondary)
+                        } else { Spacer(); Text(L("已过重置时间，等待新记录")).font(.caption).foregroundStyle(.secondary) }
                     }
                 }
-                if q.stale(at:now) { Text("数据已超过 15 分钟，可能有延迟。").font(.caption).foregroundStyle(.orange) }
+                if q.stale(at:now) { Text(L("数据已超过 15 分钟，可能有延迟。")).font(.caption).foregroundStyle(.orange) }
             } else {
-                Text(loading ? "正在获取额度…" : "暂无有效记录")
+                Text(loading ? L("正在获取额度…") : L("暂无有效记录"))
                     .font(.caption).foregroundStyle(.secondary)
             }
             if let issue = snapshot.issue {
-                Text(issue.rawValue + "，稍后自动重试。").font(.caption).foregroundStyle(.orange)
+                Text(L(issue.rawValue) + L("，稍后自动重试。")).font(.caption).foregroundStyle(.orange)
                 if let last = snapshot.lastSuccess {
-                    Text("上次账户同步 " + Quota.date(last)).font(.caption).foregroundStyle(.secondary)
+                    Text(L("上次账户同步 ") + Quota.date(last)).font(.caption).foregroundStyle(.secondary)
                 }
             }
         }.tile()

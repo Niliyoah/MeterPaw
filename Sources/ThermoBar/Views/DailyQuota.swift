@@ -66,9 +66,9 @@ struct DailyQuotaChart: View {
         return "\(parts.month ?? 0)/\(parts.day ?? 0)"
     }
     private func detail(_ day:DailyQuota) -> String {
-        let text = day.amount == nil ? "记录不足" : "消耗 \(day.label)"
-        let reset = day.resets > 0 ? " · 重置 \(day.resets) 次" : ""
-        return dateText(day) + "  " + text + reset + (day.partial ? " · 部分时段" : "")
+        let text = day.amount == nil ? L("记录不足") : (Display.english ? "Used \(day.label)" : "消耗 \(day.label)")
+        let reset = day.resets > 0 ? (Display.english ? " · \(day.resets) resets" : " · 重置 \(day.resets) 次") : ""
+        return dateText(day) + "  " + text + reset + (day.partial ? L(" · 部分时段") : "")
     }
 
     var body: some View {
@@ -77,12 +77,12 @@ struct DailyQuotaChart: View {
         let active = days.first { $0.date == hovered }
         VStack(alignment:.leading,spacing:6) {
             HStack {
-                Text("每日消耗").font(.headline)
-                Text("近 7 天").font(.caption).foregroundStyle(.secondary)
+                Text(L("每日消耗")).font(.headline)
+                Text(L("近 7 天")).font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 HStack(spacing:4) {
                     Image(systemName:"arrow.clockwise").foregroundStyle(.orange)
-                    Text("发生重置").foregroundStyle(.secondary)
+                    Text(L("发生重置")).foregroundStyle(.secondary)
                 }.font(.caption)
             }
             HStack(alignment:.bottom,spacing:0) {
@@ -108,7 +108,7 @@ struct DailyQuotaChart: View {
                             if day.resets > 0 {
                                 Image(systemName:"arrow.clockwise").font(.system(size:9,weight:.semibold)).foregroundStyle(.orange)
                             }
-                            Text(current ? "今天" : dateText(day))
+                            Text(current ? L("今天") : dateText(day))
                                 .font(.system(size:10,weight:current ? .semibold : .regular))
                                 .foregroundStyle(current ? Color.cyan : Color.secondary)
                         }.lineLimit(1).minimumScaleFactor(0.85)
@@ -120,11 +120,11 @@ struct DailyQuotaChart: View {
                     .onHover { inside in
                         if inside { hovered = day.date } else if selected { hovered = nil }
                     }
-                    .help(detail(day) + " · \(day.readings) 条读数")
+                    .help(detail(day) + (Display.english ? " · \(day.readings) samples" : " · \(day.readings) 条读数"))
                     .accessibilityElement(children:.ignore).accessibilityLabel(detail(day))
                 }
             }
-            Text(active.map(detail) ?? "按本机日期估算 · 重置前后分段累加 · — 表示记录不足")
+            Text(active.map(detail) ?? L("按本机日期估算 · 重置前后分段累加 · — 表示记录不足"))
                 .font(.caption).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.86)
         }.padding(10).background(.primary.opacity(0.055),in:RoundedRectangle(cornerRadius:14))
     }

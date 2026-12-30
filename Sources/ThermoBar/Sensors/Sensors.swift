@@ -52,7 +52,7 @@ struct Sample {
 
     static func degrees(_ value: Double?) -> String {
         guard let value else { return "—" }
-        return "\(Int(value.rounded()))°"
+        return "\(Int(Display.temperature(value).rounded()))°"
     }
     var title: String {
         menuTitle(mask: MenuMetrics.temperatures)
@@ -188,19 +188,19 @@ final class Sensors: @unchecked Sendable {
 
     private func temperatures() -> Sample {
         guard DeviceProfile.current.hasTemperatures else {
-            return Sample(time: Date(), cpu: [], gpu: [], error: "此机型暂无温度映射")
+            return Sample(time: Date(), cpu: [], gpu: [], error: L("此机型暂无温度映射"))
         }
         guard connect() else {
-            return Sample(time: Date(), cpu: [], gpu: [], error: "无法连接 AppleSMC，正在重试")
+            return Sample(time: Date(), cpu: [], gpu: [], error: L("无法连接 AppleSMC，正在重试"))
         }
         let cpu = Self.cpuKeys.map(read)
         let gpu = Self.gpuKeys.map(read)
         if cpu.allSatisfy({ $0 == nil }) && gpu.allSatisfy({ $0 == nil }) { closeSMC() }
         let partial = cpu.contains(nil) || gpu.contains(nil)
         if !DeviceProfile.current.verified {
-            return Sample(time:Date(),cpu:cpu,gpu:gpu,error:"候选测点 · 未实机验证")
+            return Sample(time:Date(),cpu:cpu,gpu:gpu,error:L("候选测点 · 未实机验证"))
         }
         return Sample(time: Date(), cpu: cpu, gpu: gpu,
-                      error: partial ? "部分测点不可用，正在重试" : nil)
+                      error: partial ? L("部分测点不可用，正在重试") : nil)
     }
 }

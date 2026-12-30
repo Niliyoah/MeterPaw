@@ -2,6 +2,21 @@ import AppKit
 
 struct Preferences: Codable {
     // Nil on 2.0 preferences. Optional keys preserve every other saved choice.
+    var languageChoice:AppLanguage?
+    var usesFahrenheit:Bool?
+    var priceCurrency:PriceCurrency?
+    var language:AppLanguage {
+        get { languageChoice ?? .system }
+        set { languageChoice = newValue }
+    }
+    var fahrenheit:Bool {
+        get { usesFahrenheit ?? false }
+        set { usesFahrenheit = newValue }
+    }
+    var currency:PriceCurrency {
+        get { priceCurrency ?? .CNY }
+        set { priceCurrency = newValue }
+    }
     var probes:[String:ProbeOption]?
     var priceFen:Int?
     var iconOptions:IconPreferences?
@@ -102,7 +117,7 @@ struct BarText {
             }
             if !value.isEmpty {
                 if warn { hot.insert(parts.count) }
-                let label = o.names && group != .up && group != .down && group != .file ? group.rawValue + " " : ""
+                let label = o.names && group != .up && group != .down && group != .file ? L(group.rawValue) + " " : ""
                 groups.append(group)
                 parts.append(label+value)
             }

@@ -8,11 +8,11 @@ enum ProbeKey {
     static let known = ["TW0P":"Wi-Fi", "TH0x":"SSD", "VD0R":"直流电压", "ID0R":"直流电流",
                         "PSTR":"系统功率","PDTR":"直流功率"]
     static func unit(_ key:String) -> String {
-        switch key.first { case "T":"°C"; case "P":"W"; case "V":"V"; default:"A" }
+        switch key.first { case "T":Display.unit; case "P":"W"; case "V":"V"; default:"A" }
     }
     static func formatted(_ value:Double?, _ key:String) -> String {
         guard let value else { return "—" }
-        return String(format:key.first == "T" ? "%.1f" : "%.3f",value)+" "+unit(key)
+        return String(format:key.first == "T" ? "%.1f" : "%.3f",key.first == "T" ? Display.temperature(value) : value)+" "+unit(key)
     }
     static func bounds(_ key:String) -> ClosedRange<Double> {
         switch key.first { case "T":0.01...129.99; case "P":0...250; default:0...50 }
@@ -29,7 +29,7 @@ extension Preferences {
     var watched:[String] { (probes ?? [:]).keys.filter { ProbeKey.allowed.contains($0) }.sorted() }
     func label(_ key:String) -> String {
         if let n = probes?[key]?.name, !n.isEmpty { return n }
-        return ProbeKey.known[key] ?? key
+        return ProbeKey.known[key].map(L) ?? key
     }
     mutating func unpin() {
         for key in watched { probes?[key]?.pinned = false }
@@ -109,17 +109,17 @@ struct AdvancedPage:View {
             SubTabs(items:ProbeKind.allCases,selected:Binding(get:{ ProbeKind.code(window.category) },
                 set:{ monitor.browse.category = $0.prefix; monitor.browse.page = 0 }))
             HStack {
-                TextField("搜索键名或别名",text:Binding(get:{window.search},set:{monitor.browse.search = $0; monitor.browse.page = 0}))
+                TextField(L("搜索键名或别名"),text:Binding(get:{window.search},set:{monitor.browse.search = $0; monitor.browse.page = 0}))
                     .textFieldStyle(.roundedBorder).controlSize(.large)
                 Button { monitor.browse.page -= 1 } label:{ Image(systemName:"chevron.left") }
-                    .disabled(window.page == 0).accessibilityLabel("上一页")
+                    .disabled(window.page == 0).accessibilityLabel(L("上一页"))
                 Text("\(window.page+1)/\(total)").monospacedDigit()
                 Button { monitor.browse.page += 1 } label:{ Image(systemName:"chevron.right") }
-                    .disabled(window.page+1 >= total).accessibilityLabel("下一页")
+                    .disabled(window.page+1 >= total).accessibilityLabel(L("下一页"))
             }.buttonStyle(PanelActionStyle(icon:true))
             VStack(spacing:2) {
                 let keys = window.visible(p)
-                if keys.isEmpty { Text("暂无测点，切换分类或清除搜索条件。").foregroundStyle(.secondary).padding(.vertical,10) }
+                if keys.isEmpty { Text(L("暂无测点，切换分类或清除搜索条件。")).foregroundStyle(.secondary).padding(.vertical,10) }
                 ForEach(keys,id:\.self) { key in
                     Button { monitor.browse.detail = key } label:{
                         HStack {
@@ -134,7 +134,7 @@ struct AdvancedPage:View {
                     }.buttonStyle(PanelActionStyle(quiet:true,icon:true)).controlProbe("测点"+key)
                 }
             }.tile()
-            Text("点选测点可收藏、改名或设置提醒。原始键按前缀推测单位，可能是重复值或内部参数，不能据此判断硬件故障。")
+            Text(L("点选测点可收藏、改名或设置提醒。原始键按前缀推测单位，可能是重复值或内部参数，不能据此判断硬件故障。"))
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -153,13 +153,15 @@ private struct ProbeDetail:View {
     @State private var span = 86400
     var option:ProbeOption? { monitor.options.probes?[key] }
     var limit:Double? {
-        guard let value = Double(draft.replacingOccurrences(of:",",with:".")), value > 0,
+        guard let entered = Double(draft.replacingOccurrences(of:",",with:".")) else { return nil }
+        let value = key.first == "T" ? Display.celsius(entered) : entered
+        guard value > 0,
               ProbeKey.bounds(key).contains(value) else { return nil }
         return value
     }
     var body:some View {
         HStack {
-            Button { monitor.browse.detail = nil } label:{ Label("返回",systemImage:"chevron.left") }
+            Button { monitor.browse.detail = nil } label:{ Label(L("返回"),systemImage:"chevron.left") }
                 .controlProbe("返回测点")
             Text(key).font(.headline)
             Spacer()
@@ -174,48 +176,48 @@ private struct ProbeDetail:View {
                     draft = ""
                 }
             } label:{ Image(systemName:option == nil ? "star" : "star.fill").foregroundStyle(.orange) }
-                .accessibilityLabel(option == nil ? "收藏" : "移除收藏").controlProbe("收藏测点")
+                .accessibilityLabel(option == nil ? L("收藏") : L("移除收藏")).controlProbe("收藏测点")
         }.buttonStyle(PanelActionStyle())
         if let option {
             VStack(spacing:6) {
                 HStack {
-                    Text("别名")
-                    TextField(ProbeKey.known[key] ?? key,text:Binding(get:{monitor.options.probes?[key]?.name ?? ""},
+                    Text(L("别名"))
+                    TextField(ProbeKey.known[key].map(L) ?? key,text:Binding(get:{monitor.options.probes?[key]?.name ?? ""},
                         set:{monitor.options.probes?[key]?.name = String($0.prefix(12))}))
                         .textFieldStyle(.roundedBorder).controlSize(.large)
                 }
-                Toggle("在菜单栏显示",isOn:Binding(get:{option.pinned},set:{monitor.options.probes?[key]?.pinned = $0}))
+                Toggle(L("在菜单栏显示"),isOn:Binding(get:{option.pinned},set:{monitor.options.probes?[key]?.pinned = $0}))
                     .controlProbe("测点常驻")
                 HStack {
-                    Text("上限")
-                    TextField("输入正数",text:$draft).textFieldStyle(.roundedBorder).controlSize(.large)
+                    Text(L("上限"))
+                    TextField(L("输入正数"),text:$draft).textFieldStyle(.roundedBorder).controlSize(.large)
                     Text(ProbeKey.unit(key))
-                    Button("应用") { monitor.options.probes?[key]?.limit = limit }.disabled(limit == nil)
-                    Button("关闭") { monitor.options.probes?[key]?.limit = nil; draft = "" }.disabled(option.limit == nil)
+                    Button(L("应用")) { monitor.options.probes?[key]?.limit = limit }.disabled(limit == nil)
+                    Button(L("关闭")) { monitor.options.probes?[key]?.limit = nil; draft = "" }.disabled(option.limit == nil)
                 }.buttonStyle(PanelActionStyle())
-                Text(option.limit.map { "达到 "+ProbeKey.formatted($0,key)+" 后按「设置 → 提醒」的持续与冷却时间提醒。" } ?? "提醒已关闭。输入上限并点击「应用」。")
+                Text(option.limit.map { L("达到 ")+ProbeKey.formatted($0,key)+L(" 后按「设置 → 提醒」的持续与冷却时间提醒。") } ?? L("提醒已关闭。输入上限并点击「应用」。"))
                     .font(.caption).foregroundStyle(.secondary).frame(maxWidth:.infinity,alignment:.leading)
             }.tile()
         } else {
-            Text("点击星标后可设置别名、菜单栏和上限提醒。取消收藏会清除该测点设置并停止记录。")
+            Text(L("点击星标后可设置别名、菜单栏和上限提醒。取消收藏会清除该测点设置并停止记录。"))
                 .font(.caption).foregroundStyle(.secondary)
         }
         VStack(spacing:8) {
-            SettingChoices(title:"分钟均值",selection:$span,items:[(3600,"1 小时"),(86400,"24 小时"),(604800,"7 天")])
+            SettingChoices(title:L("分钟均值"),selection:$span,items:[(3600,L("1 小时")),(86400,L("24 小时")),(604800,L("7 天"))])
             let now = monitor.latest.time
             let partial = monitor.probeMinutes.rows.filter { $0.period == ProbeKey.period(key) }
             let data = history.rows.filter { $0.minute != partial.first?.minute } + partial
             let points = data.compactMap { row -> TrendPoint? in
                 guard let value = row.values.first ?? nil, row.time <= now, now.timeIntervalSince(row.time) <= Double(span) else { return nil }
-                return TrendPoint(date:row.time,value:value,minute:true)
+                return TrendPoint(date:row.time,value:key.first == "T" ? Display.temperature(value) : value,minute:true)
             }
             HistoryPlot(points:points,steps:[],now:now,span:span,quota:false,unit:ProbeKey.unit(key))
-            if history.error { Text("历史读取失败").foregroundStyle(.orange) }
+            if history.error { Text(L("历史读取失败")).foregroundStyle(.orange) }
         }.tile()
         .task(id:monitor.historyRevision) {
             let result = await monitor.trends.readProbe(key,now:Date())
             if !Task.isCancelled { history = result }
         }
-        .onAppear { draft = option?.limit.map { String($0) } ?? "" }
+        .onAppear { draft = option?.limit.map { String(key.first == "T" ? Display.temperature($0) : $0) } ?? "" }
     }
 }

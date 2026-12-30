@@ -23,7 +23,7 @@ struct Counter {
     }
 }
 struct Link {
-    var name = "未连接", kind = "离线", ip = "—"
+    var name = L("未连接"), kind = L("离线"), ip = "—"
     var rate = Rates()
     var down: Double = 0, up: Double = 0
 }
@@ -47,7 +47,7 @@ final class NetworkReader {
     init() {
         for item in SCNetworkInterfaceCopyAll() as? [SCNetworkInterface] ?? [] {
             guard let name = SCNetworkInterfaceGetBSDName(item) as String? else { continue }
-            types[name] = SCNetworkInterfaceGetInterfaceType(item) == kSCNetworkInterfaceTypeIEEE80211 ? "Wi-Fi" : "以太网"
+            types[name] = SCNetworkInterfaceGetInterfaceType(item) == kSCNetworkInterfaceTypeIEEE80211 ? "Wi-Fi" : L("以太网")
         }
     }
     func save() {
@@ -92,7 +92,7 @@ final class NetworkReader {
             let info = SCDynamicStoreCopyValue(nil, addrKey as CFString) as? [String:Any]
             link.ip = (info?["Addresses"] as? [String])?.first ?? "—"
             link.name = name
-            link.kind = types[name] ?? (name.hasPrefix("utun") ? "VPN" : "已连接")
+            link.kind = types[name] ?? (name.hasPrefix("utun") ? "VPN" : L("已连接"))
             cur = counter(name)
             break
         }

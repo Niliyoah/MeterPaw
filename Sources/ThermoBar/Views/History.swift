@@ -10,13 +10,13 @@ struct TaskPage: View {
     @ObservedObject var monitor: Monitor
     var body: some View {
         let rows = monitor.tasks.sorted { monitor.sortByCPU ? ($0.load ?? -1) > ($1.load ?? -1) : $0.rss > $1.rss }
-        SettingChoices(title:"排序",selection:$monitor.sortByCPU,
-                       items:[(true,"CPU 占用"),(false,"驻留内存")])
+        SettingChoices(title:L("排序"),selection:$monitor.sortByCPU,
+                       items:[(true,L("CPU 占用")),(false,L("驻留内存"))])
         VStack(spacing:10) {
             HStack {
-                Text("进程"); Spacer(); Text("CPU").frame(width:64,alignment:.trailing); Text("内存").frame(width:80,alignment:.trailing)
+                Text(L("进程")); Spacer(); Text("CPU").frame(width:64,alignment:.trailing); Text(L("内存")).frame(width:80,alignment:.trailing)
             }.foregroundStyle(.secondary)
-            if rows.isEmpty { Text("正在采样…") }
+            if rows.isEmpty { Text(L("正在采样…")) }
             ForEach(rows.prefix(10)) { row in
                 HStack {
                     Text(row.name).lineLimit(1).truncationMode(.middle).help("PID " + String(row.id))
@@ -26,7 +26,7 @@ struct TaskPage: View {
                 }
             }
         }.font(.system(size:12)).monospacedDigit().tile()
-        Text("仅列可读取进程。CPU 一核为 100%，需两次采样。").font(.caption).foregroundStyle(.secondary)
+        Text(L("仅列可读取进程。CPU 一核为 100%，需两次采样。")).font(.caption).foregroundStyle(.secondary)
     }
 }
 
@@ -105,13 +105,13 @@ struct HistoryPlot: View {
             HStack {
                 if let focus {
                     if quota && hover != nil {
-                        Text(Quota.syncDate(target) + "  ·  读数 " + Quota.syncDate(focus.date))
+                        Text(Quota.syncDate(target) + L("  ·  读数 ") + Quota.syncDate(focus.date))
                     } else {
-                        Text((hover == nil ? "最近  " : "") + Quota.syncDate(focus.date))
+                        Text((hover == nil ? L("最近  ") : "") + Quota.syncDate(focus.date))
                     }
                     Spacer()
                     Text(String(format:"%.1f",focus.value) + unit).foregroundStyle(color).fontWeight(.semibold)
-                } else { Text(hover == nil ? "所选时段暂无记录" : "该时刻暂无有效读数") }
+                } else { Text(hover == nil ? L("所选时段暂无记录") : L("该时刻暂无有效读数")) }
             }.font(.system(size:12))
             HStack(spacing:6) {
                 VStack(alignment:.trailing) {
@@ -192,7 +192,7 @@ struct HistoryPlot: View {
                 }
             }.frame(height:quota ? 80 : 115)
             HStack {
-                Text(axis(start)); Spacer(); Text(axis(targetMid(start))); Spacer(); Text("现在")
+                Text(axis(start)); Spacer(); Text(axis(targetMid(start))); Spacer(); Text(L("现在"))
             }.padding(.leading,32).font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -246,6 +246,9 @@ struct HistoryPage: View {
             if let last = points.last, Int(last.date.timeIntervalSince1970/60) == row.minute { points.removeLast() }
             points.append(TrendPoint(date:row.time,value:v,minute:true))
         }
+        if metric == .cpu || metric == .gpu {
+            return points.map { TrendPoint(date:$0.date,value:Display.temperature($0.value),minute:$0.minute) }
+        }
         return points
     }
 
@@ -260,43 +263,43 @@ struct HistoryPage: View {
         let values = points.filter { $0.date >= start }.map(\.value)
         let current = windows.first { $0.minutes == selected }
         let quotaText = current.map { (monitor.quota?.stale(at:now) == true ? "≈" : "") + $0.percent(at:now) } ?? "—"
-        PanelMenuRow(title:"指标",value:metric.rawValue) {
-            Picker("指标",selection:Binding(get:{ metric },set:{ item in
+        PanelMenuRow(title:L("指标"),value:L(metric.rawValue)) {
+            Picker(L("指标"),selection:Binding(get:{ metric },set:{ item in
                 if item == .codex { monitor.showQuotaHistory() } else { monitor.metric = item }
             })) {
-                ForEach(Series.allCases) { kind in Text(kind.rawValue).tag(kind) }
+                ForEach(Series.allCases) { kind in Text(L(kind.rawValue)).tag(kind) }
             }.pickerStyle(.inline)
         }
         if codex && periods.count > 1 {
-            PanelMenuRow(title:"额度周期",value:QuotaWindow.duration(selected)) {
-                Picker("额度周期", selection:Binding(get:{ selected },set:{ period = $0 })) {
+            PanelMenuRow(title:L("额度周期"),value:QuotaWindow.duration(selected)) {
+                Picker(L("额度周期"), selection:Binding(get:{ selected },set:{ period = $0 })) {
                     ForEach(periods,id:\.self) { p in Text(QuotaWindow.duration(p)).tag(p) }
                 }.pickerStyle(.inline)
             }
         }
         VStack(spacing:5) {
-            SettingChoices(title:"范围",selection:$monitor.historySpan,
-                           items:[60,300,900,3600].map { ($0,"\($0/60) 分钟") })
-            SettingChoices(title:"长时段",selection:$monitor.historySpan,
-                           items:[(21600,"6 小时"),(86400,"24 小时"),(259200,"3 天"),(604800,"7 天")])
+            SettingChoices(title:L("范围"),selection:$monitor.historySpan,
+                           items:[60,300,900,3600].map { ($0,(Display.english ? "\($0/60) min" : "\($0/60) 分钟")) })
+            SettingChoices(title:L("长时段"),selection:$monitor.historySpan,
+                           items:[(21600,L("6 小时")),(86400,L("24 小时")),(259200,L("3 天")),(604800,L("7 天"))])
         }
         VStack(spacing:codex ? 5 : 10) {
             HStack {
-                Text(codex && selected > 0 ? "Codex · " + QuotaWindow.duration(selected) + "剩余" : metric.rawValue).font(.headline)
+                Text(codex && selected > 0 ? "Codex · " + QuotaWindow.duration(selected) + L("剩余") : L(metric.rawValue)).font(.headline)
                 Spacer()
                 if codex, let current, current.reset > now {
-                    Text(Quota.date(current.reset) + " 重置").font(.caption).foregroundStyle(.secondary)
+                    Text(Quota.date(current.reset) + L(" 重置")).font(.caption).foregroundStyle(.secondary)
                 }
-                Text(codex ? quotaText : format(metric.reading(monitor.latest))).font(.system(size:18,weight:.semibold,design:.rounded))
+                Text(codex ? quotaText : format(metric.reading(monitor.latest).map { metric == .cpu || metric == .gpu ? Display.temperature($0) : $0 })).font(.system(size:18,weight:.semibold,design:.rounded))
             }
             HistoryPlot(points:points,steps:steps,now:now,span:span,quota:codex,unit:metric.unit)
             Divider()
             HStack {
-                stat("最低",values.min())
+                stat(L("最低"),values.min())
                 Spacer()
-                stat("平均",values.isEmpty ? nil : values.reduce(0,+)/Double(values.count))
+                stat(L("平均"),values.isEmpty ? nil : values.reduce(0,+)/Double(values.count))
                 Spacer()
-                stat("最高",values.max())
+                stat(L("最高"),values.max())
             }
         }.monospacedDigit().padding(codex ? 10 : 13)
             .background(.primary.opacity(0.055),in:RoundedRectangle(cornerRadius:14))
@@ -304,14 +307,14 @@ struct HistoryPage: View {
             DailyQuotaChart(days:DailyQuota.week(rows,period:selected,now:now))
         }
         VStack(alignment:.leading,spacing:4) {
-            if stored.error { Text("本机历史存储不可用").foregroundStyle(.orange) }
-            if codex && monitor.importing { Text("正在补充本机额度记录…") }
-            if codex && !monitor.options.readCodex { Text("额度读取已关闭，仅显示已有历史。") }
+            if stored.error { Text(L("本机历史存储不可用")).foregroundStyle(.orange) }
+            if codex && monitor.importing { Text(L("正在补充本机额度记录…")) }
+            if codex && !monitor.options.readCodex { Text(L("额度读取已关闭，仅显示已有历史。")) }
             if codex {
-                Text("曲线统计 \(values.count) 条实测记录 · 橙色虚线表示重置或周期切换")
+                Text((Display.english ? "\(values.count) samples · Orange lines mark resets or window changes" : "曲线统计 \(values.count) 条实测记录 · 橙色虚线表示重置或周期切换"))
             } else {
-                Text("\(points.count) 条记录 · 超过一小时显示每分钟均值，空白表示缺少读数。")
-                Text("仅保存最近 7 天 · 悬停查看最近的实际读数")
+                Text((Display.english ? "\(points.count) samples · Minute averages beyond 1 hour. Gaps indicate missing data." : "\(points.count) 条记录 · 超过一小时显示每分钟均值，空白表示缺少读数。"))
+                Text(L("仅保存最近 7 天 · 悬停查看最近的实际读数"))
             }
         }.font(.caption).foregroundStyle(.secondary).frame(maxWidth:.infinity,alignment:.leading)
         .task(id:"\(codex)-\(monitor.historyRevision)") {
@@ -345,29 +348,29 @@ struct Rules: View {
     }
     var body: some View {
         VStack(alignment:.leading,spacing:6) {
-            Text("连续超限提醒").font(.headline)
+            Text(L("连续超限提醒")).font(.headline)
             ForEach(Alarm.allCases) { rule in
                 HStack(spacing:10) {
-                    Toggle(rule.rawValue,isOn:enabled(rule)).controlProbe(rule.rawValue + "提醒")
+                    Toggle(L(rule.rawValue),isOn:enabled(rule)).controlProbe(rule.rawValue + "提醒")
                     switch rule {
-                    case .cpu: PanelStepper(title:rule.rawValue,value:$monitor.options.cpuLimit,range:30...110,suffix:"°C",prefix:"≥ ")
-                    case .gpu: PanelStepper(title:rule.rawValue,value:$monitor.options.gpuLimit,range:30...110,suffix:"°C",prefix:"≥ ")
-                    case .busy: PanelStepper(title:rule.rawValue,value:$monitor.options.loadLimit,range:10...100,suffix:"%",prefix:"≥ ",step:5)
-                    case .disk: PanelStepper(title:rule.rawValue,value:$monitor.options.diskLimit,range:1...200,suffix:"GB",prefix:"< ")
-                    case .pressure: Text("紧张").frame(width:158)
+                    case .cpu: PanelStepper(title:L(rule.rawValue),value:$monitor.options.cpuLimit,range:30...110,suffix:"°C",prefix:"≥ ")
+                    case .gpu: PanelStepper(title:L(rule.rawValue),value:$monitor.options.gpuLimit,range:30...110,suffix:"°C",prefix:"≥ ")
+                    case .busy: PanelStepper(title:L(rule.rawValue),value:$monitor.options.loadLimit,range:10...100,suffix:"%",prefix:"≥ ",step:5)
+                    case .disk: PanelStepper(title:L(rule.rawValue),value:$monitor.options.diskLimit,range:1...200,suffix:"GB",prefix:"< ")
+                    case .pressure: Text(L("紧张")).frame(width:158)
                     }
                 }
             }
             Divider()
             HStack {
-                Text("持续时间"); Spacer()
-                PanelStepper(title:"持续时间",value:$monitor.options.hold,range:0...600,suffix:"秒",step:5)
+                Text(L("持续时间")); Spacer()
+                PanelStepper(title:L("持续时间"),value:$monitor.options.hold,range:0...600,suffix:L("秒"),step:5)
             }
             HStack {
-                Text("冷却时间"); Spacer()
-                PanelStepper(title:"冷却时间",value:$monitor.options.cooldown,range:1...120,suffix:"分钟")
+                Text(L("冷却时间")); Spacer()
+                PanelStepper(title:L("冷却时间"),value:$monitor.options.cooldown,range:1...120,suffix:L("分钟"))
             }
-            Toggle("同时发送 macOS 通知",isOn:Binding(get:{monitor.options.notify},set:{ value in
+            Toggle(L("同时发送 macOS 通知"),isOn:Binding(get:{monitor.options.notify},set:{ value in
                 #if CHECK
                 SettingFrames.intercepted = "通知"
                 #else
@@ -376,14 +379,14 @@ struct Rules: View {
                     do {
                         let ok = try await UNUserNotificationCenter.current().requestAuthorization(options:[.alert,.sound])
                         monitor.options.notify = ok
-                        permission = ok ? "" : "请在系统设置中允许通知。"
+                        permission = ok ? "" : L("请在系统设置中允许通知。")
                     } catch { permission = error.localizedDescription }
                 }
                 #endif
             })).controlProbe("通知")
             if !monitor.notificationError.isEmpty { Text(monitor.notificationError).foregroundStyle(.orange) }
             if !permission.isEmpty { Text(permission).foregroundStyle(.orange) }
-            Text("达到持续时间后在面板底部提醒。系统通知须另外授权。").font(.caption).foregroundStyle(.secondary)
+            Text(L("达到持续时间后在面板底部提醒。系统通知须另外授权。")).font(.caption).foregroundStyle(.secondary)
         }.tile()
     }
 }

@@ -78,7 +78,8 @@ struct ElectricityPage:View {
     @State private var selected:Date?
     var price:Int { monitor.options.priceFen ?? 60 }
     private func money(_ value:Double?) -> String {
-        value.map { $0 > 0 && $0 < 0.0001 ? "< ¥ 0.0001" : String(format:"¥ %.4f",$0) } ?? "—"
+        let code = monitor.options.currency.rawValue
+        return value.map { $0 > 0 && $0 < 0.0001 ? "< "+code+" 0.0001" : code+String(format:" %.4f",$0) } ?? "—"
     }
     var body:some View {
         let cal = Calendar.current
@@ -91,9 +92,9 @@ struct ElectricityPage:View {
         let sum = days.reduce(0.0) { $0 + $1.cost(price) }
         VStack(spacing:8) {
             HStack {
-                Text("近 7 天 · Wh").font(.headline)
+                Text(L("近 7 天 · Wh")).font(.headline)
                 Spacer()
-                Text(d.map { String(format:"%.3f Wh", $0.wh) } ?? "无记录").foregroundStyle(.teal).bold()
+                Text(d.map { String(format:"%.3f Wh", $0.wh) } ?? L("无记录")).foregroundStyle(.teal).bold()
             }
             HStack(alignment:.bottom,spacing:3) {
                 ForEach(dates,id:\.self) { date in
@@ -105,7 +106,7 @@ struct ElectricityPage:View {
                             RoundedRectangle(cornerRadius:4)
                                 .fill(date == focus ? Color.teal : Color.teal.opacity(0.45))
                                 .frame(width:22,height:entry.map { max(2,$0.wh/top*65) } ?? 0)
-                            Text(date == today ? "今天" : "\(cal.component(.month,from:date))/\(cal.component(.day,from:date))")
+                            Text(date == today ? L("今天") : "\(cal.component(.month,from:date))/\(cal.component(.day,from:date))")
                                 .font(.caption)
                         }.frame(maxWidth:.infinity,minHeight:108,alignment:.bottom)
                             .padding(.vertical,4)
@@ -115,21 +116,22 @@ struct ElectricityPage:View {
                 }
             }
             Divider()
-            LabeledContent(focus == today ? "今日记录时长" : "所选日记录时长",value:d?.duration ?? "—")
-            LabeledContent("平均 / 峰值",value:Energy.watts(d?.total.mean)+" / "+Energy.watts(d?.peak))
-            LabeledContent("低负载 / 活跃均值",value:Energy.watts(d?.idle.mean)+" / "+Energy.watts(d?.active.mean))
-            LabeledContent("当日电费估算",value:money(d?.cost(price)))
+            LabeledContent(focus == today ? L("今日记录时长") : L("所选日记录时长"),value:d?.duration ?? "—")
+            LabeledContent(L("平均 / 峰值"),value:Energy.watts(d?.total.mean)+" / "+Energy.watts(d?.peak))
+            LabeledContent(L("低负载 / 活跃均值"),value:Energy.watts(d?.idle.mean)+" / "+Energy.watts(d?.active.mean))
+            LabeledContent(L("当日电费估算"),value:money(d?.cost(price)))
         }.monospacedDigit().tile()
         VStack(spacing:8) {
             HStack {
-                Text("电价 · 分 / 度")
+                Text(L("电价 / 度")+" · "+monitor.options.currency.rawValue)
                 Spacer()
-                PanelStepper(title:"电价",value:Binding(get:{price},set:{monitor.options.priceFen = $0}),range:0...999,suffix:"分")
+                PanelStepper(title:L("电价"),value:Binding(get:{price},set:{monitor.options.priceFen = $0}),range:0...999,suffix:L("分"))
             }
-            LabeledContent("近 7 天合计",value:days.isEmpty ? "—" : money(sum))
-            LabeledContent("按记录日均折算 30 天",value:days.isEmpty ? "—" : money(sum*30/Double(days.count)))
+            SettingChoices(title:L("币种"),selection:$monitor.options.currency,items:PriceCurrency.allCases.map { ($0,$0.rawValue) })
+            LabeledContent(L("近 7 天合计"),value:days.isEmpty ? "—" : money(sum))
+            LabeledContent(L("按记录日均折算 30 天"),value:days.isEmpty ? "—" : money(sum*30/Double(days.count)))
         }.monospacedDigit().tile()
-        Text("点日期查看详情。CPU 和 GPU 占用均低于 10% 计为低负载。按 PSTR 估算，仅含有效采样时段，休眠和漏采不计。默认每度 0.60 元，修改后按新电价重算。")
+        Text(L("点日期查看详情。CPU 和 GPU 占用均低于 10% 计为低负载。按 PSTR 估算，仅含有效采样时段，休眠和漏采不计。默认每度 0.60 元，修改后按新电价重算。"))
             .font(.caption).foregroundStyle(.secondary)
     }
 }

@@ -79,6 +79,16 @@ struct Tests {
         precondition(report.cpu["Tp05"] == true && report.cpu["Tp0D"] == false && !encoded.contains("PRIVATE"))
         precondition(!DeviceProfile(model:"?",chip:"Apple M10").hasTemperatures)
         print("Sensor profiles and minimal diagnostic export OK")
+        var style3 = Preferences()
+        style3.language = .en; style3.fahrenheit = true; style3.currency = .USD
+        Display.configure(style3)
+        precondition(L("总览") == "Home" && L("菜单栏") == "Menu Bar")
+        precondition(Sample.temp(20) == "68.0 °F" && Sample.degrees(100) == "212°")
+        precondition(Display.celsius(77) == 25 && ProbeKey.formatted(25,"TW0P") == "77.0 °F")
+        precondition(Preferences.restored(try! JSONEncoder().encode(style3)).currency == .USD)
+        style3.language = .zh; style3.fahrenheit = false
+        Display.configure(style3)
+        print("Locale, temperature and rate units OK")
         let reader = QuotaReader()
         let event = #"{"timestamp":"2026-12-29T11:31:18.206Z","type":"event_msg","payload":{"type":"token_count","rate_limits":{"limit_id":"codex","primary":{"used_percent":36,"window_minutes":10080,"resets_at":1799112852},"secondary":null}}}"#
         let eventTime = ISO8601DateFormatter().date(from:"2026-12-29T11:32:00Z")!

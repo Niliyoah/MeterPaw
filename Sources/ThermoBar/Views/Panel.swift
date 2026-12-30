@@ -68,6 +68,7 @@ final class Monitor: ObservableObject {
             #if !CHECK
             UserDefaults.standard.set(try? JSONEncoder().encode(options), forKey: "settings2")
             #endif
+            Display.configure(options)
             if options.readCodex != oldValue.readCodex || options.syncMinutes != oldValue.syncMinutes { configureQuota?() }
             if options.interval != oldValue.interval { intervalChanged?() }
             changed?()
@@ -173,16 +174,16 @@ private struct Reading: View {
                 Image(systemName: symbol).foregroundStyle(color)
                 Text(name).font(.system(size: 13, weight: .semibold))
                 Spacer()
-                Text("均温").font(.caption).foregroundStyle(.secondary)
+                Text(L("均温")).font(.caption).foregroundStyle(.secondary)
             }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(value.map { String(format: "%.1f", $0) } ?? "—")
+                Text(value.map { String(format: "%.1f", Display.temperature($0)) } ?? "—")
                     .font(.system(size: 27, weight: .medium, design: .rounded)).monospacedDigit()
-                Text("°C").foregroundStyle(.secondary)
+                Text(Display.unit).foregroundStyle(.secondary)
             }
             Trace(samples: samples, field: field, color: color).frame(height: 34)
             HStack {
-                Text("60 秒")
+                Text(L("60 秒"))
                 Spacer()
                 Text(range(values))
             }.font(.system(size: 11)).foregroundStyle(.secondary).monospacedDigit()
@@ -191,7 +192,7 @@ private struct Reading: View {
 
     private func range(_ values: [Double]) -> String {
         guard let lo = values.min(), let hi = values.max() else { return "—" }
-        return String(format: "%.1f – %.1f°", lo, hi)
+        return String(format: "%.1f – %.1f°", Display.temperature(lo), Display.temperature(hi))
     }
 }
 
@@ -234,15 +235,15 @@ private struct Resources: View {
     var body: some View {
         VStack(spacing: 11) {
             Meter(label: "CPU", color: .orange, percent: usage.cpu)
-                .help("所有 CPU 核心在两次采样间的平均使用率")
+                .help(L("所有 CPU 核心在两次采样间的平均使用率"))
             Meter(label: "GPU", color: .teal, percent: usage.gpu)
-                .help("系统报告的 GPU 设备使用率")
-            Meter(label: "内存", color: .indigo, percent: usage.memory?.percent,
+                .help(L("系统报告的 GPU 设备使用率"))
+            Meter(label: L("内存"), color: .indigo, percent: usage.memory?.percent,
                   detail: usage.memory?.description(unit: 1073741824, label: "GiB") ?? "—")
-                .help("估算已用物理内存 / 物理内存总量，排除文件缓存")
-            Meter(label: "硬盘", color: .blue, percent: usage.disk?.percent,
+                .help(L("估算已用物理内存 / 物理内存总量，排除文件缓存"))
+            Meter(label: L("硬盘"), color: .blue, percent: usage.disk?.percent,
                   detail: usage.disk?.description(unit: 1e9, label: "GB") ?? "—")
-                .help("启动盘总空间减去当前可用空间，每 10 秒刷新")
+                .help(L("启动盘总空间减去当前可用空间，每 10 秒刷新"))
         }.tile()
     }
 }
@@ -350,9 +351,9 @@ struct Panel: View {
     @State private var login = SMAppService.mainApp.status == .enabled
     @State private var loginNote = ""
     private var rowPicker: some View {
-        Picker("菜单栏布局", selection: $monitor.options.twoRows) {
-            Text("单行").tag(false)
-            Text("双行").tag(true)
+        Picker(L("菜单栏布局"), selection: $monitor.options.twoRows) {
+            Text(L("单行")).tag(false)
+            Text(L("双行")).tag(true)
         }
     }
     @ViewBuilder private func overview(_ sample: Sample) -> some View {
@@ -365,11 +366,11 @@ struct Panel: View {
         }
         Resources(usage: sample.usage)
         HStack {
-            Text("用户 " + Usage.percent(sample.usage.user))
+            Text(L("用户 ") + Usage.percent(sample.usage.user))
             Spacer()
-            Text("系统 " + Usage.percent(sample.usage.system))
+            Text(L("系统 ") + Usage.percent(sample.usage.system))
             Spacer()
-            Text("闲置 " + Usage.percent(sample.usage.idle))
+            Text(L("闲置 ") + Usage.percent(sample.usage.idle))
         }.font(.caption).monospacedDigit().foregroundStyle(.secondary).padding(.horizontal,10)
         HStack {
             Label(Rates.format(sample.download), systemImage: "arrow.down").foregroundStyle(.teal)
@@ -383,52 +384,52 @@ struct Panel: View {
                     ForEach(file.metrics.indices,id:\.self) { i in
                         LabeledContent(file.metrics[i].title,value:file.metrics[i].formattedValue)
                     }
-                } else { Text("JSON 指标暂不可用").foregroundStyle(.orange) }
+                } else { Text(L("JSON 指标暂不可用")).foregroundStyle(.orange) }
             }.frame(maxWidth:.infinity,alignment:.leading).tile()
         }
     }
     @ViewBuilder private var general: some View {
         VStack(alignment:.leading,spacing:6) {
-            SettingChoices(title:"菜单栏布局", selection:$monitor.options.twoRows,
-                           items:[(false,"单行"),(true,"双行")])
-            SettingChoices(title:"采样间隔", selection:$monitor.options.interval,
-                           items:[1,2,5,10].map { ($0,"\($0) 秒") })
+            SettingChoices(title:L("菜单栏布局"), selection:$monitor.options.twoRows,
+                           items:[(false,L("单行")),(true,L("双行"))])
+            SettingChoices(title:L("采样间隔"), selection:$monitor.options.interval,
+                           items:[1,2,5,10].map { ($0,(Display.english ? "\($0) s" : "\($0) 秒")) })
             if !monitor.options.readCodex {
-                Text("启用后读取本机会话中的额度事件。账户同步还会调用已登录的 Codex CLI 联网查询。")
+                Text(L("启用后读取本机会话中的额度事件。账户同步还会调用已登录的 Codex CLI 联网查询。"))
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Toggle("显示 Codex 剩余额度",isOn:$monitor.options.readCodex).controlProbe("显示额度")
+            Toggle(L("显示 Codex 剩余额度"),isOn:$monitor.options.readCodex).controlProbe("显示额度")
             if monitor.options.readCodex {
-                Toggle("在菜单栏显示 Codex 剩余额度",isOn:$monitor.options.showCodex).controlProbe("菜单栏额度")
+                Toggle(L("在菜单栏显示 Codex 剩余额度"),isOn:$monitor.options.showCodex).controlProbe("菜单栏额度")
                 let minutes = monitor.options.syncMinutes
-                PanelMenuRow(title:"账户同步", value:minutes == 0 ? "仅本机记录" : "每 \(minutes) 分钟") {
-                    Picker("账户同步",selection:$monitor.options.syncMinutes) {
-                        Text("仅本机记录").tag(0)
-                        ForEach([1,5,10,15],id:\.self) { n in Text("每 \(n) 分钟").tag(n) }
+                PanelMenuRow(title:L("账户同步"), value:minutes == 0 ? L("仅本机记录") : (Display.english ? "Every \(minutes) min" : "每 \(minutes) 分钟")) {
+                    Picker(L("账户同步"),selection:$monitor.options.syncMinutes) {
+                        Text(L("仅本机记录")).tag(0)
+                        ForEach([1,5,10,15],id:\.self) { n in Text((Display.english ? "Every \(n) min" : "每 \(n) 分钟")).tag(n) }
                     }.pickerStyle(.inline)
                 }
-                Text(monitor.options.syncMinutes == 0 ? "每 30 秒检查本机记录。切换账户后可能有延迟。" : "通过 Codex 查询账户。重置时重新查询，失败时使用本机记录或上次结果。")
+                Text(monitor.options.syncMinutes == 0 ? L("每 30 秒检查本机记录。切换账户后可能有延迟。") : L("通过 Codex 查询账户。重置时重新查询，失败时使用本机记录或上次结果。"))
                     .font(.caption).foregroundStyle(.secondary)
                 if let last = monitor.snapshot.lastSuccess {
-                    LabeledContent("上次账户同步",value:Quota.syncDate(last)).font(.caption)
+                    LabeledContent(L("上次账户同步"),value:Quota.syncDate(last)).font(.caption)
                 }
             }
-            Toggle("登录时启动 ThermoBar", isOn: Binding(get:{login}, set:{ value in
+            Toggle(L("登录时启动 ThermoBar"), isOn: Binding(get:{login}, set:{ value in
                 #if CHECK
                 SettingFrames.intercepted = "登录项"
                 #else
                 do {
                     if value { try SMAppService.mainApp.register() }
                     else { try SMAppService.mainApp.unregister() }
-                    loginNote = SMAppService.mainApp.status == .requiresApproval ? "请在系统设置的登录项中批准。" : ""
+                    loginNote = SMAppService.mainApp.status == .requiresApproval ? L("请在系统设置的登录项中批准。") : ""
                 } catch { loginNote = error.localizedDescription }
                 login = SMAppService.mainApp.status == .enabled
                 #endif
             })).controlProbe("登录项")
-            Text("更改应用位置后，请在系统设置中重新检查登录项。").font(.caption).foregroundStyle(.secondary)
+            Text(L("更改应用位置后，请在系统设置中重新检查登录项。")).font(.caption).foregroundStyle(.secondary)
             if !loginNote.isEmpty { Text(loginNote).font(.caption) }
             if SMAppService.mainApp.status == .requiresApproval {
-                Button("打开登录项设置") { SMAppService.openSystemSettingsLoginItems() }.buttonStyle(PanelActionStyle())
+                Button(L("打开登录项设置")) { SMAppService.openSystemSettingsLoginItems() }.buttonStyle(PanelActionStyle())
             }
         }.frame(maxWidth:.infinity,alignment:.leading).tile().onAppear {
             login = SMAppService.mainApp.status == .enabled
@@ -444,11 +445,11 @@ struct Panel: View {
                 else { GenericCores(sample:sample) }
             case .board:
                 if DeviceProfile.current.verified { BoardPage(sample:sample) }
-                else { Text("此机型暂无主板映射").tile() }
+                else { Text(L("此机型暂无主板映射")).tile() }
             case .cooling: CoolingPage(sample:sample)
             case .advanced:
                 if DeviceProfile.current.verified { AdvancedPage(monitor:monitor) }
-                else { Text("此机型暂无原始测点映射").tile() }
+                else { Text(L("此机型暂无原始测点映射")).tile() }
             }
         case .energy:
             switch monitor.powerTab {
@@ -460,14 +461,14 @@ struct Panel: View {
         case .network:
             let link = sample.link
             VStack(spacing:10) {
-                LabeledContent("主接口", value: link.kind + " · " + link.name)
-                LabeledContent("本地 IP", value: link.ip)
+                LabeledContent(L("主接口"), value: link.kind + " · " + link.name)
+                LabeledContent(L("本地 IP"), value: link.ip)
             }.tile()
             ForEach([true,false],id:\.self) { down in
                 VStack {
-                    LabeledContent(down ? "下载" : "上传", value: Rates.format(down ? sample.download : sample.upload))
+                    LabeledContent(down ? L("下载") : L("上传"), value: Rates.format(down ? sample.download : sample.upload))
                     Trace(samples: monitor.samples, field: down ? \.download : \.upload, color: down ? .teal : .orange).frame(height:40)
-                    LabeledContent("近 60 秒 · 今日已记录", value: String(format:"%.2f MB",(down ? link.down : link.up)/1e6))
+                    LabeledContent(L("近 60 秒 · 今日已记录"), value: String(format:"%.2f MB",(down ? link.down : link.up)/1e6))
                         .font(.caption).foregroundStyle(.secondary)
                 }.monospacedDigit().tile()
             }
@@ -476,17 +477,23 @@ struct Panel: View {
         case .settings:
             switch monitor.area {
             case .icons: IconSettings(monitor:monitor)
-            case .appearance: Appearance(monitor:monitor)
+            case .appearance:
+                Appearance(monitor:monitor)
+                VStack(spacing:6) {
+                    SettingChoices(title:L("语言"),selection:$monitor.options.language,
+                        items:[(.system,L("系统默认")),(.zh,"中文"),(.en,"English")])
+                    SettingChoices(title:L("温标"),selection:$monitor.options.fahrenheit,items:[(false,"°C"),(true,"°F")])
+                }.tile()
             case .alerts: Rules(monitor:monitor)
             case .extras: Extras(monitor:monitor)
             case .general:
                 general
                 VStack(alignment:.leading,spacing:9) {
-                    Text("布局预览").font(.headline)
+                    Text(L("布局预览")).font(.headline)
                     if let icon = BarText(sample, mask:monitor.mask, options:monitor.options, quota:monitor.quota).picture(monitor.options) {
                         Image(nsImage:icon).resizable().scaledToFit().frame(maxWidth:icon.size.width,maxHeight:icon.size.height)
                     } else { Image(systemName:"thermometer.medium") }
-                    Text("在右上角「菜单栏」勾选指标，在「外观」调整顺序。双行模式将相邻两组上下排列。").font(.caption).foregroundStyle(.secondary)
+                    Text(L("在右上角「菜单栏」勾选指标，在「外观」调整顺序。双行模式将相邻两组上下排列。")).font(.caption).foregroundStyle(.secondary)
                 }.frame(maxWidth:.infinity,alignment:.leading).tile()
             }
         }
@@ -501,10 +508,10 @@ struct Panel: View {
                             if monitor.options.icons.navigation {
                                 Image(systemName:p.icon).font(.system(size:15,weight:.medium)).frame(height:18)
                             }
-                            Text(p.rawValue).font(.system(size:12, weight:monitor.page == p ? .semibold : .regular))
+                            Text(L(p.rawValue)).lineLimit(1).minimumScaleFactor(0.68).font(.system(size:12, weight:monitor.page == p ? .semibold : .regular))
                         }
                     }
-                    .help(p.rawValue)
+                    .help(L(p.rawValue))
                     #if CHECK
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("panel")) } action: {
                         monitor.tabRects[p] = $0
@@ -523,7 +530,7 @@ struct Panel: View {
                 HStack(spacing:0) {
                     ForEach(SettingsArea.allCases, id: \.self) { area in
                         PanelTab(selected:monitor.area == area, height:36, action:{ monitor.area = area }) {
-                            Text(area.rawValue).font(.system(size:13, weight:monitor.area == area ? .semibold : .regular))
+                            Text(L(area.rawValue)).font(.system(size:13, weight:monitor.area == area ? .semibold : .regular))
                         }
                         #if CHECK
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("panel")) } action: {
@@ -534,7 +541,7 @@ struct Panel: View {
                 }
                 .background(.primary.opacity(0.06),in:RoundedRectangle(cornerRadius:9))
                 .accessibilityElement(children:.contain)
-                .accessibilityLabel("设置分区")
+                .accessibilityLabel(L("设置分区"))
             }
         }
     }
@@ -548,35 +555,35 @@ struct Panel: View {
                 Text(Bundle.main.object(forInfoDictionaryKey:"ThermoBarVersion") as? String ?? "Dev").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button { monitor.page = .settings } label: { Image(systemName:"gearshape") }
-                    .buttonStyle(PanelActionStyle(icon:true)).help("设置").accessibilityLabel("设置").controlProbe("设置入口")
+                    .buttonStyle(PanelActionStyle(icon:true)).help(L("设置")).accessibilityLabel(L("设置")).controlProbe("设置入口")
                 Menu {
                     rowPicker.pickerStyle(.inline)
-                    Toggle("显示图标",isOn:$monitor.options.icons.enabled)
-                    Toggle("显示指标名称",isOn:$monitor.options.names)
-                    Button("图标设置…") { monitor.area = .icons; monitor.page = .settings }
+                    Toggle(L("显示图标"),isOn:$monitor.options.icons.enabled)
+                    Toggle(L("显示指标名称"),isOn:$monitor.options.names)
+                    Button(L("图标设置…")) { monitor.area = .icons; monitor.page = .settings }
                     Divider()
                     ForEach(4..<6, id: \.self) { index in
-                        Toggle(index == 4 ? "CPU 温度" : "GPU 温度", isOn: selection(index))
+                        Toggle(index == 4 ? L("CPU 温度") : L("GPU 温度"), isOn: selection(index))
                     }
                     Divider()
                     ForEach(0..<4, id: \.self) { index in
-                        Toggle(sample.usage.compact[index].0 + " 占用率", isOn: selection(index))
+                        Toggle(sample.usage.compact[index].0 + L(" 占用率"), isOn: selection(index))
                     }
                     Divider()
                     if monitor.options.readCodex {
-                        Toggle("Codex 剩余额度", isOn:$monitor.options.showCodex)
+                        Toggle(L("Codex 剩余额度"), isOn:$monitor.options.showCodex)
                     } else {
-                        Button("配置 Codex…") { monitor.area = .general; monitor.page = .settings }
+                        Button(L("配置 Codex…")) { monitor.area = .general; monitor.page = .settings }
                     }
-                    Toggle("芯片功耗", isOn:$monitor.options.showWatts)
-                    Toggle("下载速度", isOn:$monitor.options.down)
-                    Toggle("上传速度", isOn:$monitor.options.up)
+                    Toggle(L("芯片功耗"), isOn:$monitor.options.showWatts)
+                    Toggle(L("下载速度"), isOn:$monitor.options.down)
+                    Toggle(L("上传速度"), isOn:$monitor.options.up)
                     Divider()
-                    Button("只显示温度") { basic(MenuMetrics.temperatures) }
-                    Button("只显示图标") { basic(0) }
+                    Button(L("只显示温度")) { basic(MenuMetrics.temperatures) }
+                    Button(L("只显示图标")) { basic(0) }
                 } label: {
                     HStack(spacing:5) {
-                        Label("菜单栏", systemImage:"menubar.rectangle")
+                        Label(L("菜单栏"), systemImage:"menubar.rectangle")
                         Image(systemName:"chevron.down").font(.caption)
                     }
                 }.menuIndicator(.hidden).menuStyle(.button).buttonStyle(PanelActionStyle())
@@ -596,24 +603,25 @@ struct Panel: View {
                 } else if let error = sample.error {
                     Text(error)
                 } else if monitor.samples.isEmpty {
-                    Text("正在读取…")
+                    Text(L("正在读取…"))
                 } else {
-                    Text("更新于 \(sample.time, format: .dateTime.hour().minute().second())")
+                    Text(L("更新于") + " " + Quota.syncDate(sample.time))
                         .monospacedDigit()
                 }
                 Spacer()
-                Button("退出") {
+                Button(L("退出")) {
                     #if CHECK
                     SettingFrames.intercepted = "退出"
                     #else
                     NSApplication.shared.terminate(nil)
                     #endif
                 }
-                    .font(.system(size:13)).buttonStyle(PanelActionStyle()).help("退出 ThermoBar")
+                    .font(.system(size:13)).buttonStyle(PanelActionStyle()).help(L("退出 ThermoBar"))
                     .controlProbe("退出")
             }.font(.system(size: 11)).foregroundStyle(.secondary).padding(.horizontal, 4).padding(.top, 2)
             .fixedSize(horizontal:false,vertical:true).measuredSection()
         }
+        .id(Display.english ? "en" : "zh")
         .onChange(of:monitor.page) { if [.thermal,.energy].contains(monitor.page) { monitor.requestRead?() } }
         .onChange(of:monitor.powerTab) { monitor.requestRead?() }
         .onChange(of:monitor.heatTab) { monitor.requestRead?() }

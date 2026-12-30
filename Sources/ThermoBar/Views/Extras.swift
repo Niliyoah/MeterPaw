@@ -32,27 +32,27 @@ struct PowerPage: View {
     var body: some View {
         let e = sample.energy
         VStack(spacing:5) {
-            HStack { Text("平均功耗").font(.headline); Spacer(); Text("本次采样间隔").font(.caption).foregroundStyle(.secondary) }
+            HStack { Text(L("平均功耗")).font(.headline); Spacer(); Text(L("本次采样间隔")).font(.caption).foregroundStyle(.secondary) }
             LabeledContent("CPU",value:Energy.watts(e.cpu))
             LabeledContent("GPU",value:Energy.watts(e.gpu))
-            LabeledContent("芯片整体",value:Energy.watts(e.chip))
-            LabeledContent("系统输入 · PSTR",value:Energy.watts(e.system))
+            LabeledContent(L("芯片整体"),value:Energy.watts(e.chip))
+            LabeledContent(L("系统输入 · PSTR"),value:Energy.watts(e.system))
         }.monospacedDigit().tile()
         VStack(spacing:5) {
-            HStack { Text("引擎与内存").font(.headline); Spacer(); Text("独立计数器").font(.caption).foregroundStyle(.secondary) }
-            LabeledContent("统一内存",value:e.ram.text)
-            LabeledContent("神经网络引擎 · ANE",value:e.ane.text)
-            LabeledContent("视频编码 · AVE",value:e.encoder.mediaText)
-            LabeledContent("视频解码 · VDEC",value:e.decoder.mediaText)
+            HStack { Text(L("引擎与内存")).font(.headline); Spacer(); Text(L("独立计数器")).font(.caption).foregroundStyle(.secondary) }
+            LabeledContent(L("统一内存"),value:e.ram.text)
+            LabeledContent(L("神经网络引擎 · ANE"),value:e.ane.text)
+            LabeledContent(L("视频编码 · AVE"),value:e.encoder.mediaText)
+            LabeledContent(L("视频解码 · VDEC"),value:e.decoder.mediaText)
         }.monospacedDigit().tile()
         VStack(spacing:5) {
-            HStack { Text("活跃频率").font(.headline); Spacer(); Text("按驻留时间加权").font(.caption).foregroundStyle(.secondary) }
-            LabeledContent("能效核心",value:Energy.mhz(e.efficiency))
-            LabeledContent("性能核心",value:Energy.mhz(e.performance))
+            HStack { Text(L("活跃频率")).font(.headline); Spacer(); Text(L("按驻留时间加权")).font(.caption).foregroundStyle(.secondary) }
+            LabeledContent(L("能效核心"),value:Energy.mhz(e.efficiency))
+            LabeledContent(L("性能核心"),value:Energy.mhz(e.performance))
             LabeledContent("GPU",value:Energy.mhz(e.graphics))
-            LabeledContent("风扇 · F0Ac",value:sample.cooling.feedback)
+            LabeledContent(L("风扇 · F0Ac"),value:sample.cooling.feedback)
         }.monospacedDigit().tile()
-        Text("功耗为估算值，各项不可相加。媒体功耗缺测时显示驱动电源档位（当前 / 最高），档位无法代表占用率。")
+        Text(L("功耗为估算值，各项不可相加。媒体功耗缺测时显示驱动电源档位（当前 / 最高），档位无法代表占用率。"))
             .font(.caption).foregroundStyle(.secondary)
     }
 }
@@ -65,10 +65,10 @@ struct Extras: View {
     @State private var note = ""
     var body: some View {
         VStack(alignment:.leading,spacing:10) {
-            SettingChoices(title:"菜单栏角色", selection:$monitor.options.runner,
-                           items:[(0,"关闭"),(1,"跳跳兔"),(2,"自定义")])
+            SettingChoices(title:L("菜单栏角色"), selection:$monitor.options.runner,
+                           items:[(0,L("关闭")),(1,L("跳跳兔")),(2,L("自定义"))])
             HStack {
-                Button("导入 PNG 帧…") {
+                Button(L("导入 PNG 帧…")) {
                     #if CHECK
                     SettingFrames.intercepted = "导入 PNG 帧…"
                     #else
@@ -77,7 +77,7 @@ struct Extras: View {
                     p.begin { response in
                         guard response == .OK else { return }
                         let paths = p.urls.map(\.path).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-                        guard Runner.frames(paths) != nil else { note = "请选 2–24 张、每张不超过 256 × 256 的 PNG。"; return }
+                        guard Runner.frames(paths) != nil else { note = L("请选 2–24 张、每张不超过 256 × 256 的 PNG。"); return }
                         monitor.options.frames = paths
                         monitor.options.runner = 2
                         note = ""
@@ -85,18 +85,18 @@ struct Extras: View {
                     #endif
                 }.controlProbe("导入 PNG 帧…")
                 if !monitor.options.frames.isEmpty {
-                    Button("移除帧") { monitor.options.runner = 0; monitor.options.frames = [] }
+                    Button(L("移除帧")) { monitor.options.runner = 0; monitor.options.frames = [] }
                 }
             }.buttonStyle(PanelActionStyle())
             if !note.isEmpty { Text(note).foregroundStyle(.orange) }
-            if monitor.options.runner == 2 && !monitor.frameReady { Text("未找到有效帧，暂用跳跳兔。").foregroundStyle(.orange) }
-            Text("按 CPU 负载变速。自定义帧按文件名顺序播放，跟随系统减少动态效果设置。").font(.caption).foregroundStyle(.secondary)
+            if monitor.options.runner == 2 && !monitor.frameReady { Text(L("未找到有效帧，暂用跳跳兔。")).foregroundStyle(.orange) }
+            Text(L("按 CPU 负载变速。自定义帧按文件名顺序播放，跟随系统减少动态效果设置。")).font(.caption).foregroundStyle(.secondary)
         }.tile()
         VStack(alignment:.leading,spacing:10) {
             HStack {
-                Text("本地 JSON 指标").font(.headline)
+                Text(L("本地 JSON 指标")).font(.headline)
                 Spacer()
-                Button("选取文件…") {
+                Button(L("选取文件…")) {
                     #if CHECK
                     SettingFrames.intercepted = "选取文件…"
                     #else
@@ -109,18 +109,18 @@ struct Extras: View {
                 }.controlProbe("选取文件…")
             }.buttonStyle(PanelActionStyle())
             if monitor.options.source.isEmpty {
-                Text("可读取 title、metricsBarValue 及 metrics 中的 title、formattedValue。仅显示文本，文件上限 64 KiB。").font(.caption).foregroundStyle(.secondary)
+                Text(L("可读取 title、metricsBarValue 及 metrics 中的 title、formattedValue。仅显示文本，文件上限 64 KiB。")).font(.caption).foregroundStyle(.secondary)
             } else {
                 Text(URL(fileURLWithPath:monitor.options.source).lastPathComponent).lineLimit(1).truncationMode(.middle)
-                Toggle("在菜单栏显示简值",isOn:$monitor.options.showFile)
-                if monitor.latest.custom == nil { Text("等待读取或格式无效").foregroundStyle(.orange) }
-                Button("断开文件") { monitor.options.source = ""; monitor.options.showFile = false }.buttonStyle(PanelActionStyle())
+                Toggle(L("在菜单栏显示简值"),isOn:$monitor.options.showFile)
+                if monitor.latest.custom == nil { Text(L("等待读取或格式无效")).foregroundStyle(.orange) }
+                Button(L("断开文件")) { monitor.options.source = ""; monitor.options.showFile = false }.buttonStyle(PanelActionStyle())
             }
         }.tile()
         VStack(alignment:.leading,spacing:8) {
-            Text("传感器诊断").font(.headline)
-            Text("只导出机型、芯片、系统版本和候选测点可用性。文件保存在本机。").font(.caption).foregroundStyle(.secondary)
-            Button("导出诊断 JSON…") {
+            Text(L("传感器诊断")).font(.headline)
+            Text(L("只导出机型、芯片、系统版本和候选测点可用性。文件保存在本机。")).font(.caption).foregroundStyle(.secondary)
+            Button(L("导出诊断 JSON…")) {
                 let report = SensorReport(.current,monitor.latest)
                 #if CHECK
                 SettingFrames.intercepted = "diagnostic"
@@ -132,7 +132,7 @@ struct Extras: View {
                     guard response == .OK, let url = panel.url else { return }
                     do {
                         try report.data().write(to:url,options:.atomic)
-                        exportNote = "已保存诊断"
+                        exportNote = L("已保存诊断")
                     } catch { exportNote = error.localizedDescription }
                 }
                 #endif
@@ -140,18 +140,18 @@ struct Extras: View {
             if !exportNote.isEmpty { Text(exportNote).font(.caption) }
         }.frame(maxWidth:.infinity,alignment:.leading).tile()
         VStack(alignment:.leading,spacing:8) {
-            Text("本机历史").font(.headline)
+            Text(L("本机历史")).font(.headline)
             if confirm {
-                Text("清除硬件、额度、测点、用电和流量记录，并关闭额度读取？原始会话文件不受影响。")
+                Text(L("清除硬件、额度、测点、用电和流量记录，并关闭额度读取？原始会话文件不受影响。"))
                 HStack {
-                    Button("取消") { confirm = false }
-                    Button("确认清除",role:.destructive) {
-                        result = monitor.clearHistory?() == true ? "历史已清除" : "清理未完成，请重试"
+                    Button(L("取消")) { confirm = false }
+                    Button(L("确认清除"),role:.destructive) {
+                        result = monitor.clearHistory?() == true ? L("历史已清除") : L("清理未完成，请重试")
                         confirm = false
                     }
                 }
             } else {
-                Button("清除历史…") { confirm = true; result = "" }
+                Button(L("清除历史…")) { confirm = true; result = "" }
                 if !result.isEmpty { Text(result) }
             }
         }.buttonStyle(PanelActionStyle()).frame(maxWidth:.infinity,alignment:.leading).tile()

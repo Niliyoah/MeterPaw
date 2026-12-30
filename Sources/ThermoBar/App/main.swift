@@ -26,9 +26,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         signal(SIGPIPE,SIG_IGN)
         #if CHECK
+        monitor.options.language = .zh
         monitor.options.readCodex = true
         monitor.options.syncMinutes = 0
         #endif
+        Display.configure(monitor.options)
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         if let button = status.button {
             display(.empty, on: button)
@@ -268,8 +270,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         let sample = monitor.latest
         guard let button = status.button else { return }
         display(sample, on: button)
-        let temperatures = sample.error ?? String(format: "CPU %.1f °C   GPU %.1f °C",
-                                                   sample.cpuMean ?? 0, sample.gpuMean ?? 0)
+        let temperatures = sample.error ?? ("CPU " + Sample.temp(sample.cpuMean) + "   GPU " + Sample.temp(sample.gpuMean))
         button.toolTip = temperatures + "\n" + sample.usage.summary + "\n↓ " + Rates.format(sample.download) + "   ↑ " + Rates.format(sample.upload)
         if monitor.options.showCodex, let quota = monitor.quota {
             button.toolTip = (button.toolTip ?? "") + "\n" + quota.tooltip(at:Date(),source:monitor.snapshot.source)
@@ -280,18 +281,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     func alerts(_ sample: Sample) {
         let p = monitor.options
         let probe = probeWatch.evaluate(sample,p)
-        let fired = watch.evaluate(sample,p).map(\.rawValue) + probe.fired
+        let fired = watch.evaluate(sample,p).map { L($0.rawValue) } + probe.fired
         let active = Alarm.allCases.filter { rule in
             guard let start = watch.since[rule] else { return false }
             return sample.time.timeIntervalSince(start) >= Double(p.hold)
         }
-        let names = active.map(\.rawValue) + probe.active
-        monitor.alert = names.isEmpty ? "" : "超限 · " + names.joined(separator:"、")
+        let names = active.map { L($0.rawValue) } + probe.active
+        monitor.alert = names.isEmpty ? "" : L("超限 · ") + names.joined(separator:"、")
         #if !CHECK
         if p.notify && !fired.isEmpty {
             let content = UNMutableNotificationContent()
             content.title = "ThermoBar"
-            content.body = fired.joined(separator:"、") + " 已达到提醒条件"
+            content.body = fired.joined(separator:"、") + L(" 已达到提醒条件")
             let req = UNNotificationRequest(identifier: UUID().uuidString, content:content,trigger:nil)
             Task { @MainActor in
                 do {

@@ -29,7 +29,7 @@ struct Usage {
         value.map { "\(Int($0.rounded()))%" } ?? "—"
     }
     var compact: [(String, Double?)] {
-        [("CPU",cpu), ("GPU",gpu), ("内存",memory?.percent), ("硬盘",disk?.percent)]
+        [("CPU",cpu), ("GPU",gpu), (L("内存"),memory?.percent), (L("硬盘"),disk?.percent)]
     }
     var summary: String {
         compact.map { "\($0.0) \(Self.percent($0.1))" }.joined(separator: "   ")

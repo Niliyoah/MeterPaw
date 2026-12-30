@@ -6,12 +6,12 @@ struct EngineReading {
     var pending = false
     var state:String?
     var mediaText:String {
-        if watts == nil, let state { return "—  ·  电源档位 "+state }
+        if watts == nil, let state { return L("—  ·  电源档位 ")+state }
         return text
     }
     var text:String {
         if let watts { return String(format:"%.3f W",watts) }
-        return pending ? "未检测到有效增量" : "—"
+        return pending ? L("未检测到有效增量") : "—"
     }
 }
 struct EngineMeter {

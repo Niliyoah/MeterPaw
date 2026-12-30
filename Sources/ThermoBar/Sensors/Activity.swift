@@ -101,5 +101,5 @@ enum Series: String, CaseIterable, Identifiable {
         case .codex: nil
         }
     }
-    var unit:String { self == .cpu || self == .gpu ? "°C" : "%" }
+    var unit:String { self == .cpu || self == .gpu ? Display.unit : "%" }
 }
