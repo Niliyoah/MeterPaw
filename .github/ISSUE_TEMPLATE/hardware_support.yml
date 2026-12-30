@@ -1,0 +1,18 @@
+name: Hardware / 机型适配
+description: Chip family, missing sensors and reviewed diagnostic fields
+body:
+  - type: markdown
+    attributes:
+      value: Please omit IPs, personal data and Codex logs. 请勿上传原始会话、IP 或个人信息。
+  - type: input
+    id: version
+    attributes:
+      label: ThermoBar and macOS versions
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Chip family, missing sensors and reviewed diagnostic fields
+    validations:
+      required: true

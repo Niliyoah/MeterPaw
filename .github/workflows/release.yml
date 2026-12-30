@@ -1,0 +1,36 @@
+name: Private release
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag on this commit
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  release:
+    if: github.repository == 'Niliyoah/ThermoBar' && github.event.repository.private && github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: ./test.sh
+      - run: ./package.sh
+      - name: Check owner, visibility, version and target before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          version=$(plutil -extract ThermoBarVersion raw Resources/Info.plist)
+          [[ "$TAG" == "v$version" ]]
+          [[ "$(gh api repos/Niliyoah/ThermoBar/git/ref/tags/"$TAG" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          [[ "$(gh api repos/Niliyoah/ThermoBar --jq .visibility)" == private ]]
+          opts=()
+          if [[ "$TAG" == *-beta ]]; then opts+=(--prerelease); fi
+          gh release create "$TAG" --verify-tag --title "ThermoBar $version" --notes "Ad-hoc signed arm64 build. See Docs/Installation.md and CHANGELOG.md." "${opts[@]}" build/distribution/"$version"/*

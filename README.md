@@ -40,3 +40,9 @@ Run `./test.sh --ui` only in a graphical session on the tested machine. It opens
 [Implementation plan](PLANS.md) · [Specification](SPEC.md) · [Validation](VALIDATION.md) · [Chinese user guide](Docs/UserGuide.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)
 
 MIT © 2026 Niliyoah. Independent project, unaffiliated with Apple or OpenAI.
+
+## Packaging and contributions
+
+Run `./package.sh` to build and verify an arm64 ZIP, DMG and SHA-256 manifest under `build/distribution/`. CI runs offline tests and validates the packages. Publishing is a separate manual step restricted to this private repository and a matching version tag on main.
+
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md)
