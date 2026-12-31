@@ -343,10 +343,17 @@ extension AppDelegate {
         center.removeObserver(self,name:NSMenu.didBeginTrackingNotification,object:nil)
         print("Control checks OK",clicks,"menu openings",openedMenus)
         checkDismissal()
+        monitor.options.readCodex = true
+        monitor.options.syncMinutes = 5
+        require(monitor.options.syncMinutes == 5,"explicit sync choice")
         require(monitor.clearHistory?() == true && !monitor.options.readCodex && monitor.samples.isEmpty,"test history reset")
         let emptied = await monitor.trends.read(now:Date(),quota:true)
         require(emptied.rows.isEmpty,"in-memory quota reset")
-        print("Test-only history reset OK")
+        require(!monitor.options.showCodex && monitor.options.syncMinutes == 0,"reset clears account sync")
+        monitor.options.readCodex = true
+        require(monitor.options.syncMinutes == 0,"restart in local mode")
+        monitor.options.readCodex = false
+        print("Test-only history reset and local re-enable OK")
         sleeping(); wake()
         await settle(750)
         require(monitor.latest.usage.cpu == nil,"wake")

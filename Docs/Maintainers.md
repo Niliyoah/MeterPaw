@@ -15,3 +15,9 @@
 - At public launch verify outside-fork approval, private vulnerability reporting, secret scanning, push protection and dependency alerts. Check the reporting link while signed out. Document any unavailable setting.
 
 公开须单独决定。若套餐限制导致分支或标签保护不可用，记录缺口，发布前手动核对 main 与标签。审查外部 PR 的工作流与脚本，未审查的代码不接触写权限或签名身份。公开前复查旧版附件、日志和历史。公开后确认安全报告入口可用，再决定是否启用公开草稿。
+
+## Clean rehearsal / 干净源码演练
+
+Run `Tools/rehearse.sh` from a Git clone to build the current committed HEAD without untracked files. Use `Tools/rehearse.sh --ui` only in the verified Mac’s graphical session. The separate directory under build contains packages, checksums and release notes for review. No GitHub credentials are needed.
+
+脚本只读当前 HEAD 并在本地生成验证结果，不包含未提交改动。上传前确认产物版本、签名方式、校验值和草稿说明。请勿上传整个演练目录。

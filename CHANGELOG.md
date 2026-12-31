@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.9 · 2026-12-31
+
+Rehearse clean builds and cover local-only reactivation after history reset. 增加从 HEAD 独立重建和重开额度验证。
+
 ## 3.0.8 · 2026-12-31
 
 Verify app metadata and packaged content before and after ZIP extraction. 增加安装、升级、卸载说明及独立的正式分发检查。
