@@ -196,11 +196,7 @@ final class Sensors: @unchecked Sendable {
         let cpu = Self.cpuKeys.map(read)
         let gpu = Self.gpuKeys.map(read)
         if cpu.allSatisfy({ $0 == nil }) && gpu.allSatisfy({ $0 == nil }) { closeSMC() }
-        let partial = cpu.contains(nil) || gpu.contains(nil)
-        if !DeviceProfile.current.verified {
-            return Sample(time:Date(),cpu:cpu,gpu:gpu,error:L("候选测点 · 未实机验证"))
-        }
-        return Sample(time: Date(), cpu: cpu, gpu: gpu,
-                      error: partial ? L("部分测点不可用，正在重试") : nil)
+        return Sample(time:Date(), cpu:cpu, gpu:gpu,
+                      error:DeviceProfile.current.temperatureStatus(cpu:cpu,gpu:gpu))
     }
 }

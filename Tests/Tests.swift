@@ -95,7 +95,16 @@ struct Tests {
         let encoded = String(decoding:try! report.data(),as:UTF8.self)
         precondition(report.cpu["Tp05"] == true && report.cpu["Tp0D"] == false && !encoded.contains("PRIVATE"))
         precondition(!DeviceProfile(model:"?",chip:"Apple M10").hasTemperatures)
-        print("Sensor profiles and minimal diagnostic export OK")
+        let fields = try JSONSerialization.jsonObject(with:report.data()) as! [String:Any]
+        precondition(Set(fields.keys) == ["model","chip","system","appVersion","verified","cpu","gpu"])
+        precondition(unknown.temperatureStatus(cpu:[],gpu:[]) == L("此机型暂无温度映射"))
+        let candidate = DeviceProfile(model:"Example",chip:"Apple M4")
+        precondition(candidate.temperatureStatus(cpu:[nil],gpu:[nil]) == L("未读取到温度，其他系统指标仍可用"))
+        precondition(candidate.temperatureStatus(cpu:[32],gpu:[nil]) == L("候选测点 · 未实机验证"))
+        precondition(mini.temperatureStatus(cpu:[32],gpu:[33]) == L("部分测点不可用，正在重试"))
+        precondition(mini.temperatureStatus(cpu:Array(repeating:32,count:8),gpu:[33,34]) == nil)
+        precondition(SensorReport(unknown,sensitive).cpu.isEmpty)
+        print("Sensor profiles, missing readings and diagnostic field allowlist OK")
         var style3 = Preferences()
         style3.language = .en; style3.fahrenheit = true; style3.currency = .USD
         Display.configure(style3)

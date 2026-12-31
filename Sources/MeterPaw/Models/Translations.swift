@@ -27,6 +27,7 @@ private let englishText:[String:String] = [
     "未检测到有效增量": "No valid delta",
     "此机型暂无温度映射": "No temperature map for this Mac",
     "无法连接 AppleSMC，正在重试": "AppleSMC unavailable, retrying",
+    "未读取到温度，其他系统指标仍可用": "No temperatures available. Other system metrics remain available.",
     "候选测点 · 未实机验证": "Unverified sensor mapping",
     "部分测点不可用，正在重试": "Some sensors unavailable, retrying",
     "内存": "RAM",

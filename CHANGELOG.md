@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.4 · 2026-12-31
+
+Distinguish missing temperatures from unverified mappings. 增加诊断版本字段和导出白名单测试，不改变硬件支持承诺。
+
 ## 3.0.3 · 2026-12-31
 
 Require saved quota access and a valid interval for account sync. 旧设置缺失、清空或重开时不自动联网，补充账户混用提示。

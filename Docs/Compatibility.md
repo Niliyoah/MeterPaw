@@ -16,3 +16,9 @@ The deployment target is macOS 14. The compiler, SwiftUI runtime, AppleSMC, IOHI
 Open Settings → Extras → Export JSON. Check the file yourself before sharing it with a maintainer. Include the application version and describe the missing or unexpected values. Never attach a full system report, account logs or database.
 
 在「设置 → 扩展」手动导出诊断，核对 JSON 后再提交。只需补充应用版本和异常现象。请勿上传完整系统报告、账号日志或历史库。
+
+### Missing readings / 缺测排查
+
+If all temperatures are unavailable, check the model and the status above the readings. Other system metrics can still be sampled. A dash means missing data. Sensor order is preserved across gaps. On an unverified device, compare trends before drawing conclusions about individual cores.
+
+导出 JSON 仅含应用版本、机型、芯片、系统版本、验证状态以及 CPU/GPU 测点可用性，不含原始温度。若整组温度缺失，先检查机型与提示，继续使用占用等基础指标。请在反馈时注明休眠唤醒、供电方式以及缺测能否复现。

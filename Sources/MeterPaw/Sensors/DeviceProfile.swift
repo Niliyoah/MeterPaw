@@ -14,6 +14,16 @@ struct DeviceProfile {
     var hasTemperatures:Bool { !cpu.isEmpty || !gpu.isEmpty }
     var cpu:[String] { mapping.cpu }
     var gpu:[String] { mapping.gpu }
+    func temperatureStatus(cpu readings:[Double?], gpu graphics:[Double?]) -> String? {
+        guard hasTemperatures else { return L("此机型暂无温度映射") }
+        let values = readings + graphics
+        guard values.contains(where:{ $0 != nil }) else {
+            return L("未读取到温度，其他系统指标仍可用")
+        }
+        if !verified { return L("候选测点 · 未实机验证") }
+        let incomplete = readings.count != cpu.count || graphics.count != gpu.count || values.contains(nil)
+        return incomplete ? L("部分测点不可用，正在重试") : nil
+    }
     static let miniCPU = ["Tp05","Tp0D","Tp0j","Tp0r","Tp01","Tp09","Tp0f","Tp0n"]
     static let miniGPU = ["Tg0f","Tg0n"]
     // Candidate keys based on Stats. Never assign an unverified key to a logical CPU index.
@@ -34,12 +44,13 @@ struct DeviceProfile {
 }
 
 struct SensorReport: Encodable {
-    let model, chip, system:String
+    let model, chip, system, appVersion:String
     let verified:Bool
     let cpu, gpu:[String:Bool]
     init(_ device:DeviceProfile,_ sample:Sample) {
         model = device.model.range(of:"^[A-Za-z]+[0-9]+,[0-9]+$",options:.regularExpression) != nil ? device.model : "Unknown"
         chip = device.hasTemperatures ? device.chip : "Unknown"
+        appVersion = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String ?? "dev"
         system = ProcessInfo.processInfo.operatingSystemVersionString
         verified = device.verified
         func flags(_ keys:[String],_ readings:[Double?]) -> [String:Bool] {
