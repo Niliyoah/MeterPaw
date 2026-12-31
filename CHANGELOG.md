@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.8 · 2026-12-31
+
+Verify app metadata and packaged content before and after ZIP extraction. 增加安装、升级、卸载说明及独立的正式分发检查。
+
 ## 3.0.7 · 2026-12-31
 
 Refresh the bilingual home pages with menu previews, a roadmap and FAQ. 更新品牌横幅、单行和双行预览及设备说明。

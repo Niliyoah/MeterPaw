@@ -13,10 +13,7 @@ if [[ $# -eq 0 ]]; then
 else
     app="$1"
 fi
-[[ "$(plutil -extract MeterPawVersion raw "$app/Contents/Info.plist")" == "$version" ]]
-[[ "$(lipo -archs "$app/Contents/MacOS/MeterPaw")" == "arm64" ]]
-for f in LICENSE THIRD_PARTY_NOTICES.md PRIVACY.md; do cmp "$f" "$app/Contents/Resources/$f"; done
-codesign --verify --strict "$app"
+Tools/check-app.sh "$app"
 mkdir "$stage/image"
 ditto "$app" "$stage/image/MeterPaw.app"
 ditto -c -k --keepParent "$app" "$stage/$name.zip"
@@ -24,7 +21,8 @@ ln -s /Applications "$stage/image/Applications"
 hdiutil create -quiet -fs HFS+ -volname "MeterPaw $version" -format UDZO -srcfolder "$stage/image" "$stage/$name.dmg"
 hdiutil verify -quiet "$stage/$name.dmg"
 ditto -x -k "$stage/$name.zip" "$stage/extracted"
-codesign --verify --strict "$stage/extracted/MeterPaw.app"
+Tools/check-app.sh "$stage/extracted/MeterPaw.app"
+diff -qr "$stage/image/MeterPaw.app" "$stage/extracted/MeterPaw.app"
 cd "$stage"
 shasum -a 256 "$name.zip" "$name.dmg" > SHA256SUMS.txt
 shasum -a 256 -c SHA256SUMS.txt
