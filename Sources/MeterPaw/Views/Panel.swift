@@ -403,7 +403,7 @@ struct Panel: View {
             SettingChoices(title:L("采样间隔"), selection:$monitor.options.interval,
                            items:[1,2,5,10].map { ($0,(Display.english ? "\($0) s" : "\($0) 秒")) })
             if !monitor.options.readCodex {
-                Text(L("启用后读取本机会话中的额度事件。账户同步还会调用已登录的 Codex CLI 联网查询。"))
+                Text(L("开启后仅从本机会话读取额度。选择账户同步才会通过已登录的 CLI 联网。切换账户可能混合历史。"))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Toggle(L("显示 Codex 剩余额度"),isOn:$monitor.options.readCodex).controlProbe("显示额度")
@@ -416,7 +416,7 @@ struct Panel: View {
                         ForEach([1,5,10,15],id:\.self) { n in Text((Display.english ? "Every \(n) min" : "每 \(n) 分钟")).tag(n) }
                     }.pickerStyle(.inline)
                 }
-                Text(monitor.options.syncMinutes == 0 ? L("每 30 秒检查本机记录。切换账户后可能有延迟。") : L("通过 Codex 查询账户。重置时重新查询，失败时使用本机记录或上次结果。"))
+                Text(monitor.options.syncMinutes == 0 ? L("每 30 秒检查本机记录。切换账户可能混合历史。") : L("通过 CLI 联网，失败时回退。切换账户可能混合历史。"))
                     .font(.caption).foregroundStyle(.secondary)
                 if let last = monitor.snapshot.lastSuccess {
                     LabeledContent(L("上次账户同步"),value:Quota.syncDate(last)).font(.caption)

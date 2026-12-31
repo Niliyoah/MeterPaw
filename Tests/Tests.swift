@@ -228,7 +228,30 @@ struct Tests {
         var old = try! JSONSerialization.jsonObject(with:JSONEncoder().encode(Preferences())) as! [String:Any]
         old["localQuota"] = nil; old["pollMinutes"] = nil
         let priorDefault = Preferences.restored(try! JSONSerialization.data(withJSONObject:old))
-        precondition(priorDefault.readCodex && priorDefault.syncMinutes == 5)
+        precondition(!priorDefault.readCodex && priorDefault.syncMinutes == 0)
+        let migrationSuite = "MeterPaw.Consent." + UUID().uuidString
+        let defaults = UserDefaults(suiteName:migrationSuite)!
+        defer { defaults.removePersistentDomain(forName:migrationSuite) }
+        defaults.set(true, forKey:"historyImported23")
+        precondition(!Preferences.load(from:defaults).readCodex)
+        for enabled in [nil, false, true] as [Bool?] {
+            for minutes in [nil, 0, 1, 5, 10, 15, 999] as [Int?] {
+                old["localQuota"] = enabled
+                old["pollMinutes"] = minutes
+                defaults.set(try JSONSerialization.data(withJSONObject:old), forKey:"settings2")
+                var restored = Preferences.load(from:defaults)
+                precondition(restored.readCodex == (enabled == true))
+                let expected = enabled == true && minutes != 999 ? minutes ?? 0 : 0
+                precondition(restored.syncMinutes == expected)
+                restored.readCodex = false
+                defaults.set(try JSONEncoder().encode(restored), forKey:"settings2")
+                var next = Preferences.load(from:defaults)
+                precondition(!next.readCodex && next.syncMinutes == 0 && !next.showCodex)
+                next.showCodex = true
+                precondition(next.readCodex && next.syncMinutes == 0)
+            }
+        }
+        print("Passed: 21 consent migrations, marker-only install and opt-out restart")
         precondition(probeStore.erase())
         let erased = await probeStore.readProbe("TW0P",now:when)
         precondition(erased.rows.isEmpty && !erased.error)
@@ -259,7 +282,7 @@ struct Tests {
         precondition(failed.nextCheck(now:eventTime,minutes:5).timeIntervalSince(eventTime) == 60)
         precondition(recent.nextCheck(now:eventTime,minutes:0).timeIntervalSince(eventTime) == 30)
         var styled = migrated
-        styled.icons.picks["Codex"] = "terminal"; styled.icons.size = 1; styled.syncMinutes = 10
+        styled.icons.picks["Codex"] = "terminal"; styled.icons.size = 1; styled.readCodex = true; styled.syncMinutes = 10
         let restored = Preferences.restored(try! JSONEncoder().encode(styled))
         precondition(restored.icons == styled.icons && restored.syncMinutes == 10)
         precondition(IconPreferences().warn(.codex,remaining:10,hot:false,busy:false) == .systemRed)

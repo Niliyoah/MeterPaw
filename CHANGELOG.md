@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.3 · 2026-12-31
+
+Require saved quota access and a valid interval for account sync. 旧设置缺失、清空或重开时不自动联网，补充账户混用提示。
+
 ## 3.0.2 · 2026-12-30
 
 The four toes of the new paw icon double as gauge marks. An amber needle points to the highlighted toe. When all readings are hidden, the menu bar shows a monochrome version with a needle cutout. Your metrics, preferences and history are unchanged.

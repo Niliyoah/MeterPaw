@@ -22,18 +22,24 @@ struct Preferences: Codable {
     var iconOptions:IconPreferences?
     private var pollMinutes:Int? = 0
     var syncMinutes:Int {
-        get { [0,1,5,10,15].contains(pollMinutes ?? 5) ? pollMinutes ?? 5 : 5 }
-        set { pollMinutes = newValue }
+        get {
+            guard readCodex, let minutes = pollMinutes, [1,5,10,15].contains(minutes) else { return 0 }
+            return minutes
+        }
+        set { pollMinutes = readCodex ? newValue : 0 }
     }
     private var localQuota: Bool? = false
     private var menuQuota: Bool?
     var readCodex: Bool {
-        get { localQuota ?? true }
-        set { localQuota = newValue; if !newValue { menuQuota = false } }
+        get { localQuota == true }
+        set {
+            if !readCodex || !newValue { pollMinutes = 0; menuQuota = false }
+            localQuota = newValue
+        }
     }
     var showCodex: Bool {
         get { readCodex && (menuQuota ?? false) }
-        set { menuQuota = newValue; if newValue { localQuota = true } }
+        set { if newValue { readCodex = true }; menuQuota = newValue }
     }
     var runner = 0
     var frames = [String]()
@@ -56,19 +62,16 @@ struct Preferences: Codable {
     var down = false, up = false
     static func restored(_ data: Data?) -> Self {
         var result = data.flatMap { try? JSONDecoder().decode(Self.self,from:$0) } ?? Self()
+        // An import flag or a stale interval is not permission to contact the account.
+        if !result.readCodex { result.readCodex = false }
         for group in BarGroup.allCases where !result.order.contains(group) { result.order.append(group) }
         return result
     }
-    static func load() -> Self {
+    static func load(from defaults: UserDefaults = .standard) -> Self {
         #if CHECK
         return Self()
         #else
-        let saved = UserDefaults.standard.data(forKey:"settings2")
-        var p = restored(saved)
-        if saved == nil && UserDefaults.standard.bool(forKey:"historyImported23") {
-            p.readCodex = true; p.syncMinutes = 5
-        }
-        return p
+        return restored(defaults.data(forKey:"settings2"))
         #endif
     }
 }
