@@ -8,7 +8,7 @@
 
 Test packages are ad-hoc signed and have no Apple notarization. macOS may block them. The base M2 Mac mini has been tested. Other M1–M5 profiles are experimental.
 
-[![Build](https://github.com/Niliyoah/MeterPaw/actions/workflows/build.yml/badge.svg)](https://github.com/Niliyoah/MeterPaw/actions/workflows/build.yml) · [Releases](https://github.com/Niliyoah/MeterPaw/releases)
+[![Build](https://github.com/Niliyoah/MeterPaw/actions/workflows/build.yml/badge.svg)](https://github.com/Niliyoah/MeterPaw/actions/workflows/build.yml) [![Releases](Docs/Images/Release.svg)](https://github.com/Niliyoah/MeterPaw/releases) [![MIT](Docs/Images/License.svg)](LICENSE)
 
 A native Swift menu bar monitor for Apple Silicon. Pair CPU and GPU temperatures on two rows, track energy by day, and optionally follow Codex quota windows. No administrator account is required for sampling.
 

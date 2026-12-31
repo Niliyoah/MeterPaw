@@ -8,7 +8,7 @@
 
 测试包仅使用本地签名，未获 Apple 公证，系统可能阻止启动。已实测基础款 M2 Mac mini，其他 M1–M5 机型仍在验证。
 
-[![Build](https://github.com/Niliyoah/MeterPaw/actions/workflows/build.yml/badge.svg)](https://github.com/Niliyoah/MeterPaw/actions/workflows/build.yml) · [Releases](https://github.com/Niliyoah/MeterPaw/releases)
+[![Build](https://github.com/Niliyoah/MeterPaw/actions/workflows/build.yml/badge.svg)](https://github.com/Niliyoah/MeterPaw/actions/workflows/build.yml) [![Releases](Docs/Images/Release.svg)](https://github.com/Niliyoah/MeterPaw/releases) [![MIT](Docs/Images/License.svg)](LICENSE)
 
 一款面向 Apple Silicon、在 M2 Mac mini 上验证的 macOS 菜单栏监控工具。可按需组合温度、资源占用、功耗、网速和 Codex 剩余额度，支持单行与双行布局。
 

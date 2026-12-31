@@ -1,5 +1,19 @@
 # Changelog
 
+## 3.1.0 · 2026-12-31
+
+MeterPaw 3.1.0 · Private release candidate for open-source distribution
+
+- Quota reading stays off by default. Only explicit settings restore online sync. Clearing history returns the next activation to local mode.
+- Missing temperature readings and experimental sensor mappings have separate states. Diagnostics use an explicit field list.
+- A clean rehearsal checks both packages and their contents. The two menu layouts, installation, removal and supported devices are documented in English and Chinese.
+
+本版沿用原设置与数据库。旧配置缺少授权字段时不会自动联网，清空历史后重开默认仅本机。增加缺测提示、诊断字段校验和独立发布演练。
+
+**本地签名测试包**，系统可能阻止打开。推荐从源码构建。仅基础款 M2 Mac mini 经过实机测试。
+
+[Installation / 安装](Docs/Installation.md) · [Hardware / 硬件](Docs/Compatibility.md) · [FAQ](Docs/FAQ.md)
+
 ## 3.0.9 · 2026-12-31
 
 Rehearse clean builds and cover local-only reactivation after history reset. 增加从 HEAD 独立重建和重开额度验证。
