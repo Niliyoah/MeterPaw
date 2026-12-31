@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.5 · 2026-12-31
+
+Pin GitHub Actions and separate read-only verification from draft creation. 默认只读演练，校验版本、标签、变更说明和两个安装包的 SHA-256。
+
 ## 3.0.4 · 2026-12-31
 
 Distinguish missing temperatures from unverified mappings. 增加诊断版本字段和导出白名单测试，不改变硬件支持承诺。

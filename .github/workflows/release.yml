@@ -1,36 +1,82 @@
-name: Private release
+name: Release rehearsal and draft
 on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing version tag on this commit
+        description: Existing tag at the tip of main
         required: true
         type: string
+      draft:
+        description: Create a draft release after verification
+        type: boolean
+        default: false
 permissions:
   contents: read
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+env:
+  TAG: ${{ inputs.tag }}
 jobs:
-  release:
-    if: github.repository == 'Niliyoah/MeterPaw' && github.event.repository.private && github.ref == 'refs/heads/main'
+  verify:
+    if: github.repository == 'Niliyoah/MeterPaw' && github.ref == 'refs/heads/main'
     runs-on: macos-26
     timeout-minutes: 15
+    outputs:
+      version: ${{ steps.bundle.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify branch and tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" == "v$(plutil -extract MeterPawVersion raw Resources/Info.plist)" ]]
+          for ref in heads/main "tags/$TAG"; do
+            [[ "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/$ref" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          done
+      - run: ./test.sh
+      - run: ./package.sh
+      - id: bundle
+        run: |
+          set -euo pipefail
+          Tools/verify-release.sh "$TAG"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+      - if: inputs.draft
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: checked-packages
+          path: build/distribution/${{ steps.bundle.outputs.version }}/
+          retention-days: 1
+          if-no-files-found: error
+  draft:
+    needs: verify
+    if: inputs.draft && (github.event.repository.private || vars.METERPAW_PUBLIC_DRAFTS == 'enabled')
+    runs-on: macos-26
+    timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          persist-credentials: false
-      - run: ./test.sh
-      - run: ./package.sh
-      - name: Check owner, visibility, version and target before publishing
+          name: checked-packages
+      - name: Recheck visibility, refs and digests before creating a draft
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ inputs.tag }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          PUBLIC_DRAFTS: ${{ vars.METERPAW_PUBLIC_DRAFTS }}
         run: |
           set -euo pipefail
-          version=$(plutil -extract MeterPawVersion raw Resources/Info.plist)
-          [[ "$TAG" == "v$version" ]]
-          [[ "$(gh api repos/Niliyoah/MeterPaw/git/ref/tags/"$TAG" --jq .object.sha)" == "$GITHUB_SHA" ]]
-          [[ "$(gh api repos/Niliyoah/MeterPaw --jq .visibility)" == private ]]
-          opts=()
-          if [[ "$TAG" == *-beta ]]; then opts+=(--prerelease); fi
-          gh release create "$TAG" --verify-tag --title "MeterPaw $version" --notes "Ad-hoc signed arm64 build. See Docs/Installation.md and CHANGELOG.md." "${opts[@]}" build/distribution/"$version"/*
+          [[ "$GITHUB_REPOSITORY" == Niliyoah/MeterPaw && "$GITHUB_REF" == refs/heads/main && "$TAG" == "v$VERSION" ]]
+          visibility=$(gh api "repos/$GH_REPO" --jq .visibility)
+          [[ "$visibility" == private || ( "$visibility" == public && "$PUBLIC_DRAFTS" == enabled ) ]]
+          for ref in heads/main "tags/$TAG"; do
+            [[ "$(gh api "repos/$GH_REPO/git/ref/$ref" --jq .object.sha)" == "$GITHUB_SHA" ]]
+          done
+          name="MeterPaw-$VERSION-arm64"
+          shasum -a 256 "$name.zip" "$name.dmg" | cmp - SHA256SUMS.txt
+          gh release create "$TAG" --draft --verify-tag --title "MeterPaw $VERSION" \
+            --notes-file NOTES.md "$name.zip" "$name.dmg" SHA256SUMS.txt
