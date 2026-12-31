@@ -24,3 +24,10 @@ xcuserdata/
 *.pem
 *.p12
 *.mobileprovision
+*.p8
+*.key
+*.cer
+*.provisionprofile
+*.xcarchive/
+*.sqlite3*
+*.keychain-db

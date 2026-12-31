@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security / 安全报告
+    url: https://github.com/Niliyoah/MeterPaw/security/policy
+    about: Keep sensitive details out of public issues. 请先查看私密报告指引。

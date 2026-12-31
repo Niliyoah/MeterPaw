@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.6 · 2026-12-31
+
+Add a security reporting route, review criteria and release checklist. 补充敏感问题分流、贡献要求和发布权限清单。
+
 ## 3.0.5 · 2026-12-31
 
 Pin GitHub Actions and separate read-only verification from draft creation. 默认只读演练，校验版本、标签、变更说明和两个安装包的 SHA-256。
