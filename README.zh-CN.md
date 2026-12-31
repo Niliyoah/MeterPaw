@@ -1,18 +1,26 @@
-<img src="Docs/Images/MeterPaw.png" width="108" alt="MeterPaw">
+![MeterPaw](Docs/Images/Banner.svg)
 
 # MeterPaw
 
-一只守护 Mac 的小爪子。
+[English](README.md) · **简体中文** · [MIT](LICENSE) · [版本记录](CHANGELOG.md) · [路线图](ROADMAP.md) · [FAQ](Docs/FAQ.md)
 
-[English](README.md) · 简体中文
+**推荐从源码构建**　[安装与卸载](Docs/Installation.md) · [兼容性](Docs/Compatibility.md) · [隐私](PRIVACY.md)
 
-[安装指南](Docs/Installation.md) · [兼容性](Docs/Compatibility.md) · [隐私](PRIVACY.md) · [MIT](LICENSE)
+测试包仅使用本地签名，未获 Apple 公证，系统可能阻止启动。已实测基础款 M2 Mac mini，其他 M1–M5 机型仍在验证。
+
+[![Build](https://github.com/Niliyoah/MeterPaw/actions/workflows/build.yml/badge.svg)](https://github.com/Niliyoah/MeterPaw/actions/workflows/build.yml) · [Releases](https://github.com/Niliyoah/MeterPaw/releases)
 
 一款面向 Apple Silicon、在 M2 Mac mini 上验证的 macOS 菜单栏监控工具。可按需组合温度、资源占用、功耗、网速和 Codex 剩余额度，支持单行与双行布局。
 
-| 传感器 | 实时功耗 | 每日用电 |
+| 单行 | 双行 |
+| --- | --- |
+| ![单行](Docs/Images/Single-zh.png) | ![双行](Docs/Images/Double-zh.png) |
+
+| 总览 | 传感器 | 每日用电 |
 | --- | --- | --- |
-| ![传感器](Docs/Images/Board-zh.png) | ![实时功耗](Docs/Images/Power-zh.png) | ![每日用电](Docs/Images/Energy-zh.png) |
+| ![总览](Docs/Images/Home-zh.png) | ![传感器](Docs/Images/Board-zh.png) | ![用电](Docs/Images/Energy-zh.png) |
+
+示例中的额度为模拟值，实际新装默认关闭 Codex。
 
 ## 功能
 
@@ -23,7 +31,7 @@
 
 ## 构建和运行
 
-版本 3.0.2，采用 Swift 6、SwiftUI 和 AppKit。需要 Apple Silicon Mac 和带 Swift 6 编译器的 Xcode。构建目标为 macOS 14 及以上，已在 Mac mini 2023 基础款 M2（Mac14,3，macOS 27.3）验证。
+采用 Swift 6、SwiftUI 和 AppKit。需要 Apple Silicon Mac 和带 Swift 6 编译器的 Xcode。构建目标为 macOS 14 及以上，已在 Mac mini 2023 基础款 M2（Mac14,3，macOS 27.3）验证。
 
 在仓库根目录运行以下命令。构建脚本会生成图标、编译应用并进行本地签名。
 
@@ -63,7 +71,7 @@ open build/MeterPaw.app
 
 ## 打包与协作
 
-运行 `./package.sh` 生成并验证 arm64 ZIP、DMG 和 SHA-256 清单。输出在 `build/distribution/`。自动构建仅测试和打包。发布工作流须手动触发，仅允许在本私有仓库使用与 main 当前提交匹配的版本标签。
+运行 `./package.sh` 生成并验证 arm64 ZIP、DMG 和 SHA-256 清单。输出在 `build/distribution/`。自动构建仅测试和打包。[维护清单](Docs/Maintainers.md)说明只读演练与草稿流程。
 
 [参与贡献](CONTRIBUTING.md) · [安全报告](SECURITY.md) · [隐私说明](PRIVACY.md)
 

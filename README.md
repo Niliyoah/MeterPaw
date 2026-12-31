@@ -1,18 +1,26 @@
-<img src="Docs/Images/MeterPaw.png" width="108" alt="MeterPaw">
+![MeterPaw](Docs/Images/Banner.svg)
 
 # MeterPaw
 
-Your Mac’s little monitoring companion.
+**English** · [简体中文](README.zh-CN.md) · [MIT](LICENSE) · [Changelog](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [FAQ](Docs/FAQ.md)
 
-English · [简体中文](README.zh-CN.md) · [MIT](LICENSE)
+**Build from source** · [Install and remove](Docs/Installation.md) · [Device support](Docs/Compatibility.md) · [Privacy](PRIVACY.md) · [Architecture](Docs/Architecture.md)
+
+Test packages are ad-hoc signed and have no Apple notarization. macOS may block them. The base M2 Mac mini has been tested. Other M1–M5 profiles are experimental.
+
+[![Build](https://github.com/Niliyoah/MeterPaw/actions/workflows/build.yml/badge.svg)](https://github.com/Niliyoah/MeterPaw/actions/workflows/build.yml) · [Releases](https://github.com/Niliyoah/MeterPaw/releases)
 
 A native Swift menu bar monitor for Apple Silicon. Pair CPU and GPU temperatures on two rows, track energy by day, and optionally follow Codex quota windows. No administrator account is required for sampling.
 
-[Install](Docs/Installation.md) · [Hardware support](Docs/Compatibility.md) · [Privacy](PRIVACY.md) · [Architecture](Docs/Architecture.md)
+| Single row | Two rows |
+| --- | --- |
+| ![Single row](Docs/Images/Single-en.png) | ![Two rows](Docs/Images/Double-en.png) |
 
-| Sensors | Live power | Daily energy |
+| Overview | Sensors | Daily energy |
 | --- | --- | --- |
-| ![Sensors](Docs/Images/Sensors-en.png) | ![Power](Docs/Images/Power-en.png) | ![Energy](Docs/Images/Energy-en.png) |
+| ![Overview](Docs/Images/Home-en.png) | ![Sensors](Docs/Images/Sensors-en.png) | ![Energy](Docs/Images/Energy-en.png) |
+
+Examples use simulated quota data. Codex access is off on fresh installs.
 
 ## Highlights
 
@@ -47,7 +55,7 @@ MIT © 2026 Niliyoah. Independent project, unaffiliated with Apple or OpenAI.
 
 ## Packaging and contributions
 
-Run `./package.sh` to build and verify an arm64 ZIP, DMG and SHA-256 manifest under `build/distribution/`. CI runs offline tests and validates the packages. Publishing is a separate manual step restricted to this private repository and a matching version tag on main.
+Run `./package.sh` to build and verify an arm64 ZIP, DMG and SHA-256 manifest under `build/distribution/`. CI runs offline tests and validates the packages. See the [maintainer checklist](Docs/Maintainers.md) for release rehearsals and manual drafts.
 
 [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) · [Privacy](PRIVACY.md)
 

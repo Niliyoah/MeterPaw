@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.7 · 2026-12-31
+
+Refresh the bilingual home pages with menu previews, a roadmap and FAQ. 更新品牌横幅、单行和双行预览及设备说明。
+
 ## 3.0.6 · 2026-12-31
 
 Add a security reporting route, review criteria and release checklist. 补充敏感问题分流、贡献要求和发布权限清单。
